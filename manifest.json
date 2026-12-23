@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Fovty/HoverTrailer/refs/heads/master/logo/logo.png",
     "versions": [
       {
+        "version": "0.5.0.0",
+        "changelog": "- New: trailer previews on season cards. A season plays its own trailer if there is a local file for it (#28).\n- New: \"Use the Series Trailer for Seasons\". A season without its own trailer plays the one of its series. On by default (#28).\n- Fixed: the Halo blur follows the preview while you drag or resize it. It used to stay at the old spot until you scrolled.\n- Fixed: clicking or hovering the picture of a local trailer no longer goes through to the card underneath, which closed the preview and opened the details page. The control bar now also appears when you point at the picture.\n- Fixed: resizing a preview in a bottom corner no longer pushes its controls off-screen. The bottom left corner stays in place.\n- Fixed: a remembered position near the edge no longer puts a local trailer partly off-screen.\n- Fixed: the seek bar no longer freezes after a click on its handle.\n- Fixed: with preview audio off, unmuting a local trailer uses the configured volume instead of 100%.\n- Fixed: fullscreen shows the whole picture of a local trailer instead of cropping it, and trailers no longer have rounded corners there.\n- Fixed: progress bars no longer stay behind on cards.\n- Fixed: a click on the move handle without dragging no longer pins the preview to its current position.\n- Fixed: the settings page no longer ignores Save when a field hidden by the current mode has an invalid value.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/Fovty/HoverTrailer/releases/download/v0.5.0.0/HoverTrailer-0.5.0.0-server.zip",
+        "checksum": "dd16c6ea532968b79084486228a846fd",
+        "timestamp": "2026-12-23T15:26:02Z"
+      },
+      {
         "version": "0.4.2.0",
         "changelog": "- Fixed: clicking a card no longer starts its trailer a moment later. With a hover delay above two seconds the trailer used to play invisibly over the details page or the movie, with the page blurred (#27).\n- Fixed: a running or pending preview closes when you navigate to another page or start playing a video.\n- Fixed: a local trailer that fails to load no longer blocks every later preview. Direct play falls back to Jellyfin's remux once, then the preview closes with a message.\n- Fixed: a YouTube trailer that is private, removed or not embeddable closes with \"Trailer unavailable\" instead of leaving YouTube's error page on screen.\n- Fixed: the background blur stays on when one trailer replaces another.\n- Fixed: without Persistent preview, the preview closes when Jellyfin redraws or removes its card.\n- Fixed: the settings page keeps 0 for border radius, volume and opacity instead of resetting it to the default.",
         "targetAbi": "12.0.0.0",
