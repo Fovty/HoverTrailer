@@ -194,6 +194,11 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool EnableThemeVideoFallback { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets a value indicating whether a season without its own trailer plays the trailer of its series.
+    /// </summary>
+    public bool EnableSeasonSeriesFallback { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets a value indicating whether to show a progress indicator on the card during hover delay.
     /// </summary>
     public bool EnableHoverProgressIndicator { get; set; } = true;

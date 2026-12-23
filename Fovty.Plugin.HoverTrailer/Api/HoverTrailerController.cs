@@ -8,6 +8,7 @@ using MediaBrowser.Common.Api;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Querying;
@@ -56,7 +57,6 @@ public class HoverTrailerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    [Produces("application/javascript")]
     public ActionResult GetClientScript()
     {
         var requestId = GenerateRequestId();
@@ -113,8 +113,13 @@ public class HoverTrailerController : ControllerBase
     }
 
     /// <summary>
-    /// Gets trailer information for a specific item (Movie or Series).
+    /// Gets trailer information for a specific item (Movie, Series or Season).
     /// </summary>
+    /// <remarks>
+    /// Lookup order: local trailer, remote trailer, theme video. A season without a trailer of its
+    /// own falls back to its series when <c>EnableSeasonSeriesFallback</c> is on (issue #28); any
+    /// trailer, including the series', wins over a theme video.
+    /// </remarks>
     /// <param name="itemId">The item ID.</param>
     /// <returns>The trailer information.</returns>
     [HttpGet("TrailerInfo/{itemId}")]
@@ -149,146 +154,35 @@ public class HoverTrailerController : ControllerBase
                 return NotFound(notFoundError);
             }
 
-            // Multi-source trailer detection with priority: Local → Remote → Downloaded
-            LoggingHelper.LogDebug(_logger, "Starting multi-source trailer detection for item: {ItemName} (ID: {ItemId})", item.Name, itemId);
-            LoggingHelper.LogDebug(_logger, "Item path: {ItemPath}", item.Path ?? "null");
-            LoggingHelper.LogDebug(_logger, "Item directory: {ItemDirectory}", item.Path != null ? System.IO.Path.GetDirectoryName(item.Path) ?? "null" : "null");
+            LoggingHelper.LogDebug(_logger, "Looking up trailer for {ItemType} {ItemName} (ID: {ItemId}, path: {ItemPath})",
+                item.GetType().Name, item.Name, itemId, item.Path ?? "null");
 
-            TrailerInfo? trailerInfo = null;
-
-            // Step 1: Check for local trailers using the same approach as Jellyfin's native implementation
-            LoggingHelper.LogDebug(_logger, "Step 1: Checking for local trailers...");
-
-            IEnumerable<BaseItem> localTrailers;
-            if (item is IHasTrailers hasTrailers)
-            {
-                // Use LocalTrailers property which matches Jellyfin's native trailer selection
-                localTrailers = hasTrailers.LocalTrailers;
-                LoggingHelper.LogDebug(_logger, "Using LocalTrailers property: Found {LocalTrailerCount} local trailers for item: {ItemName}",
-                    localTrailers.Count(), item.Name);
-            }
-            else
-            {
-                // Fallback to GetExtras if item doesn't implement IHasTrailers
-                localTrailers = item.GetExtras(new[] { ExtraType.Trailer });
-                LoggingHelper.LogDebug(_logger, "Using GetExtras fallback: Found {LocalTrailerCount} local trailers for item: {ItemName}",
-                    localTrailers.Count(), item.Name);
-            }
-
-            // Log detailed information about each local trailer found
-            var localTrailerList = localTrailers.ToList();
-            for (int i = 0; i < localTrailerList.Count; i++)
-            {
-                var t = localTrailerList[i];
-                LoggingHelper.LogDebug(_logger, "Local Trailer {Index}: ID={TrailerId}, Name={TrailerName}, Path={TrailerPath}",
-                    i + 1, t.Id, t.Name, t.Path);
-            }
-
-            var localTrailer = localTrailerList.FirstOrDefault();
-
-            if (localTrailer != null)
-            {
-                LoggingHelper.LogDebug(_logger, "Found local trailer for item: {ItemName} (ID: {ItemId})", item.Name, itemId);
-                LoggingHelper.LogDebug(_logger, "Local trailer details - ID: {TrailerId}, Name: {TrailerName}, Path: {TrailerPath}",
-                    localTrailer.Id, localTrailer.Name, localTrailer.Path);
-
-                trailerInfo = new TrailerInfo
-                {
-                    Id = localTrailer.Id,
-                    Name = localTrailer.Name,
-                    Path = localTrailer.Path,
-                    RunTimeTicks = localTrailer.RunTimeTicks,
-                    HasSubtitles = false, // Default value since BaseItem doesn't have HasSubtitles
-                    TrailerType = TrailerType.Local,
-                    IsRemote = false,
-                    Source = "Local File"
-                };
-                ApplyMediaInfo(trailerInfo, localTrailer);
-
-                LoggingHelper.LogDebug(_logger, "Successfully created local trailer info for item: {ItemName} (ID: {ItemId})",
-                    item.Name, itemId);
-                return Ok(trailerInfo);
-            }
-
-            // Step 2: Check for remote trailers if no local trailer found
-            LoggingHelper.LogDebug(_logger, "Step 2: No local trailer found, checking for remote trailers...");
-
-            if (item.RemoteTrailers?.Any() == true)
-            {
-                var remoteTrailer = item.RemoteTrailers.LastOrDefault();
-                LoggingHelper.LogDebug(_logger, "Found remote trailer for item: {ItemName} (ID: {ItemId})", item.Name, itemId);
-
-                trailerInfo = new TrailerInfo
-                {
-                    Id = itemId, // Use item ID since remote trailers don't have their own ID
-                    Name = remoteTrailer.Name ?? $"{item.Name} - Trailer",
-                    Path = remoteTrailer.Url,
-                    RunTimeTicks = null, // Remote trailers typically don't have runtime info
-                    HasSubtitles = false, // Remote trailers typically don't have subtitle info
-                    TrailerType = TrailerType.Remote,
-                    IsRemote = true,
-                    Source = GetTrailerSource(remoteTrailer.Url)
-                };
-
-                LoggingHelper.LogDebug(_logger, "Successfully created remote trailer info for item: {ItemName} (ID: {ItemId}), Source: {Source}",
-                    item.Name, itemId, trailerInfo.Source);
-                return Ok(trailerInfo);
-            }
-
-            // Step 3: Check for theme videos as fallback
             var pluginConfig = Plugin.Instance?.Configuration;
-            if (pluginConfig?.EnableThemeVideoFallback == true)
+
+            // Items whose trailers count for the hovered card, best match first.
+            var sources = new List<BaseItem> { item };
+            if (item is Season season && pluginConfig?.EnableSeasonSeriesFallback == true)
             {
-                LoggingHelper.LogDebug(_logger, "Step 3: No trailer found, checking for theme video fallback...");
-                var themeVideos = item.GetThemeVideos();
-                var themeVideo = themeVideos.FirstOrDefault();
-                if (themeVideo != null)
+                var series = season.Series;
+                if (series != null)
                 {
-                    LoggingHelper.LogDebug(_logger, "Found theme video for item: {ItemName} (ID: {ItemId})", item.Name, itemId);
-                    trailerInfo = new TrailerInfo
-                    {
-                        Id = themeVideo.Id,
-                        Name = themeVideo.Name ?? $"{item.Name} - Theme",
-                        Path = themeVideo.Path,
-                        RunTimeTicks = themeVideo.RunTimeTicks,
-                        HasSubtitles = false,
-                        TrailerType = TrailerType.ThemeVideo,
-                        IsRemote = false,
-                        Source = "Theme Video"
-                    };
-                    ApplyMediaInfo(trailerInfo, themeVideo);
-                    return Ok(trailerInfo);
+                    sources.Add(series);
                 }
             }
 
-            // Step 4: No trailers found (local, remote, or theme video)
-            LoggingHelper.LogDebug(_logger, "No local or remote trailers found for item: {ItemName} (ID: {ItemId})", item.Name, itemId);
-
-            // Also check if there are any files in the item directory that might be trailers (for debugging)
-            var itemDir = System.IO.Path.GetDirectoryName(item.Path);
-            if (!string.IsNullOrEmpty(itemDir) && System.IO.Directory.Exists(itemDir))
+            var trailerInfo = sources.Select(FindTrailer).FirstOrDefault(t => t != null);
+            if (trailerInfo == null && pluginConfig?.EnableThemeVideoFallback == true)
             {
-                var files = System.IO.Directory.GetFiles(itemDir, "*", System.IO.SearchOption.TopDirectoryOnly);
-                LoggingHelper.LogDebug(_logger, "Files in item directory {ItemDir}: {Files}",
-                    itemDir, string.Join(", ", files.Select(System.IO.Path.GetFileName)));
-
-                // Look for potential trailer files
-                var potentialTrailers = files.Where(f =>
-                    f.Contains("trailer", StringComparison.OrdinalIgnoreCase) ||
-                    f.Contains("-trailer", StringComparison.OrdinalIgnoreCase) ||
-                    f.Contains(".trailer.", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                if (potentialTrailers.Any())
-                {
-                    LoggingHelper.LogDebug(_logger, "Potential trailer files found but not detected by Jellyfin: {PotentialTrailers}",
-                        string.Join(", ", potentialTrailers.Select(System.IO.Path.GetFileName)));
-                }
-                else
-                {
-                    LoggingHelper.LogDebug(_logger, "No potential trailer files found in directory");
-                }
+                trailerInfo = sources.Select(FindThemeVideo).FirstOrDefault(t => t != null);
             }
+
+            if (trailerInfo != null)
+            {
+                return Ok(trailerInfo);
+            }
+
+            LoggingHelper.LogDebug(_logger, "No trailer found for item: {ItemName} (ID: {ItemId})", item.Name, itemId);
+            LogUndetectedTrailerFiles(item);
 
             var error = new ErrorResponse("TRAILER_NOT_FOUND", "No trailer found for this item",
                 $"Item '{item.Name}' does not have any local or remote trailers available")
@@ -308,6 +202,125 @@ public class HoverTrailerController : ControllerBase
             LoggingHelper.LogError(_logger, ex, "Unexpected error getting trailer info for item {ItemId}", itemId);
             var error = ErrorResponse.FromException(ex, requestId);
             return StatusCode(500, error);
+        }
+    }
+
+    /// <summary>
+    /// Finds the trailer that belongs to the item itself: a local file first, then a remote URL.
+    /// </summary>
+    /// <param name="item">The item to search.</param>
+    /// <returns>The trailer information, or <c>null</c> if the item has no trailer.</returns>
+    private TrailerInfo? FindTrailer(BaseItem item)
+    {
+        // LocalTrailers matches Jellyfin's native selection; types without it (Season) keep their
+        // trailers as plain extras.
+        var localTrailers = (item is IHasTrailers hasTrailers
+            ? hasTrailers.LocalTrailers
+            : item.GetExtras(new[] { ExtraType.Trailer })).ToList();
+
+        LoggingHelper.LogDebug(_logger, "{ItemName}: {LocalCount} local and {RemoteCount} remote trailers",
+            item.Name, localTrailers.Count, item.RemoteTrailers?.Count ?? 0);
+
+        var localTrailer = localTrailers.FirstOrDefault();
+        if (localTrailer != null)
+        {
+            LoggingHelper.LogDebug(_logger, "Using local trailer {TrailerName} (ID: {TrailerId}, path: {TrailerPath})",
+                localTrailer.Name, localTrailer.Id, localTrailer.Path);
+            return CreateLocalInfo(localTrailer, localTrailer.Name, TrailerType.Local, "Local File");
+        }
+
+        var remoteTrailer = item.RemoteTrailers?.LastOrDefault();
+        if (remoteTrailer != null)
+        {
+            LoggingHelper.LogDebug(_logger, "Using remote trailer {TrailerUrl}", remoteTrailer.Url);
+            return new TrailerInfo
+            {
+                Id = item.Id, // Remote trailers don't have their own ID
+                Name = remoteTrailer.Name ?? $"{item.Name} - Trailer",
+                Path = remoteTrailer.Url,
+                RunTimeTicks = null, // Remote trailers typically don't have runtime info
+                HasSubtitles = false, // Remote trailers typically don't have subtitle info
+                TrailerType = TrailerType.Remote,
+                IsRemote = true,
+                Source = GetTrailerSource(remoteTrailer.Url)
+            };
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Finds the item's own theme video.
+    /// </summary>
+    /// <param name="item">The item to search.</param>
+    /// <returns>The theme video as trailer information, or <c>null</c> if there is none.</returns>
+    private TrailerInfo? FindThemeVideo(BaseItem item)
+    {
+        var themeVideo = item.GetThemeVideos().FirstOrDefault();
+        if (themeVideo == null)
+        {
+            return null;
+        }
+
+        LoggingHelper.LogDebug(_logger, "Using theme video of {ItemName} (ID: {ThemeVideoId})", item.Name, themeVideo.Id);
+        return CreateLocalInfo(themeVideo, themeVideo.Name ?? $"{item.Name} - Theme", TrailerType.ThemeVideo, "Theme Video");
+    }
+
+    /// <summary>
+    /// Builds the trailer information for a video file on the server.
+    /// </summary>
+    /// <param name="media">The trailer or theme video item.</param>
+    /// <param name="name">The display name.</param>
+    /// <param name="type">The trailer type.</param>
+    /// <param name="source">The user-friendly source name.</param>
+    /// <returns>The trailer information.</returns>
+    private TrailerInfo CreateLocalInfo(BaseItem media, string name, TrailerType type, string source)
+    {
+        var info = new TrailerInfo
+        {
+            Id = media.Id,
+            Name = name,
+            Path = media.Path,
+            RunTimeTicks = media.RunTimeTicks,
+            HasSubtitles = false, // Default value since BaseItem doesn't have HasSubtitles
+            TrailerType = type,
+            IsRemote = false,
+            Source = source
+        };
+        ApplyMediaInfo(info, media);
+        return info;
+    }
+
+    /// <summary>
+    /// Debugging aid: logs files in the item's folder that look like trailers although Jellyfin did
+    /// not register them. Does nothing unless debug logging is on, and never fails the request.
+    /// </summary>
+    /// <param name="item">The item without a trailer.</param>
+    private void LogUndetectedTrailerFiles(BaseItem item)
+    {
+        if (Plugin.Instance?.Configuration.EnableDebugLogging != true || string.IsNullOrEmpty(item.Path))
+        {
+            return;
+        }
+
+        try
+        {
+            var folder = item.ContainingFolderPath;
+            if (string.IsNullOrEmpty(folder) || !System.IO.Directory.Exists(folder))
+            {
+                return;
+            }
+
+            var candidates = System.IO.Directory.EnumerateFiles(folder)
+                .Select(f => System.IO.Path.GetFileName(f))
+                .Where(f => f.Contains("trailer", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            LoggingHelper.LogDebug(_logger, "Files named like a trailer in {Folder} that Jellyfin did not register: {Files}",
+                folder, candidates.Count > 0 ? string.Join(", ", candidates) : "none");
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            LoggingHelper.LogDebug(_logger, "Could not list the folder of {ItemName}: {Message}", item.Name, ex.Message);
         }
     }
 
@@ -654,22 +667,31 @@ public class HoverTrailerController : ControllerBase
     // Fix Position placement: a saved drag position (#20) wins over the preset
     // anchor, clamped to the viewport so a stale position can't strand the
     // preview off-screen on a smaller window.
-    function htFixedPlacementCss(w, h) {{
+    function htSavedPosition(w, h) {{
         const p = htReadPrefs();
-        if (typeof p.posXPct === 'number' && typeof p.posYPct === 'number') {{
-            const c = clampAnchorToViewport(
-                Math.round(p.posXPct * window.innerWidth),
-                Math.round(p.posYPct * window.innerHeight),
-                w, h);
-            return `top: ${{c.y}}px; left: ${{c.x}}px;`;
-        }}
-        return htFixedPositionCss();
+        if (typeof p.posXPct !== 'number' || typeof p.posYPct !== 'number') return null;
+        return clampAnchorToViewport(
+            Math.round(p.posXPct * window.innerWidth),
+            Math.round(p.posYPct * window.innerHeight),
+            w, h);
+    }}
+    function htFixedPlacementCss(w, h) {{
+        const c = htSavedPosition(w, h);
+        return c ? `top: ${{c.y}}px; left: ${{c.x}}px;` : htFixedPositionCss();
     }}
     function htClearPlacement() {{
         const p = htReadPrefs();
         delete p.posXPct; delete p.posYPct; delete p.wPct; delete p.hPct; delete p.aspect;
         try {{ localStorage.setItem(HT_PREFS_KEY, JSON.stringify(p)); }} catch (e) {{}}
     }}
+
+    // Cards that get a hover preview. Require .card class to skip Jellyfin's
+    // title <a> links (textActionButton), and exclude .chapterCard so
+    // scene/chapter buttons on details pages don't fire. Both data-type and
+    // data-itemtype variants exist across Jellyfin versions so we accept either.
+    const CARD_SELECTOR = ['Movie', 'Series', 'Season']
+        .flatMap(t => ['data-type', 'data-itemtype'].map(a => `.card[${{a}}=""${{t}}""]:not(.chapterCard)`))
+        .join(', ');
 
     let attachedCards = new WeakSet(); // Track actual card elements that already have listeners
     let mutationDebounce = null;
@@ -941,6 +963,7 @@ public class HoverTrailerController : ControllerBase
             width: 100vw !important;
             height: 100vh !important;
             transform: none !important;
+            clip-path: none !important; /* sized for the scaled-down preview */
             top: 0 !important;
             left: 0 !important;
         }}
@@ -949,7 +972,16 @@ public class HoverTrailerController : ControllerBase
         :fullscreen .ht-controls:hover {{ opacity: 1; }}
         /* Local <video> in fullscreen: letterbox to show the whole frame
            instead of cropping (it's object-fit:cover in the small preview). */
-        :fullscreen .ht-local-video {{ object-fit: contain; }}
+        :fullscreen .ht-local-video {{ object-fit: contain !important; }}
+        /* The small preview's rounded corners are inline styles too. */
+        .ht-preview:fullscreen {{ clip-path: none !important; border-radius: 0 !important; }}
+        :fullscreen .ht-controls-bg {{ clip-path: none !important; }}
+        /* Like the YouTube mask: without this, hover and clicks on the picture
+           go through to the Jellyfin card underneath. */
+        .ht-local-video {{ pointer-events: auto; }}
+        /* While a preview is loading or fading out it is invisible and must
+           not swallow clicks meant for the card below. */
+        .ht-passthrough, .ht-passthrough * {{ pointer-events: none !important; }}
         /* Fix Position drag-to-move / drag-to-resize grips (#20). */
         .ht-move-grip, .ht-resize-grip {{
             position: absolute;
@@ -1155,6 +1187,15 @@ public class HoverTrailerController : ControllerBase
         }}
     }}
 
+    // Everything that moves or resizes the preview other than page scroll
+    // (card tracking, drag-move, drag-resize) must call this, or the halo
+    // stays behind at the old spot until the next scroll event.
+    function syncHalo() {{
+        if (BACKGROUND_BLUR_MODE !== 'Halo') return;
+        const backdrop = document.getElementById('hover-trailer-backdrop');
+        if (backdrop) trackHaloPosition(backdrop);
+    }}
+
     function removeBackgroundBlur() {{
         if (blurHaloScrollHandler !== null) {{
             window.removeEventListener('scroll', blurHaloScrollHandler, {{ capture: true }});
@@ -1178,6 +1219,9 @@ public class HoverTrailerController : ControllerBase
 
     function showProgressIndicator(card) {{
         if (!ENABLE_HOVER_PROGRESS_INDICATOR) return;
+        // Nothing will start while the lock holds (issue #23), so promise nothing.
+        if (ENABLE_PERSISTENT_PREVIEW && LOCK_TRAILER_WHILE_PLAYING && (currentPreview || previewPending)) return;
+        hideProgressIndicator(card); // hover + focus, or focus moving within the card, must not stack bars
         const cardPosition = window.getComputedStyle(card).position;
         if (cardPosition === 'static') {{
             card.style.position = 'relative';
@@ -1525,9 +1569,9 @@ public class HoverTrailerController : ControllerBase
 
         // Set volume from the per-device saved level (#20), falling back to
         // the configured PREVIEW_VOLUME (0-100 range converted to 0.0-1.0).
-        if (ENABLE_PREVIEW_AUDIO) {{
-            video.volume = htEffectiveVolume() / 100.0;
-        }}
+        // Also with preview audio off (muted above), so unmuting by hand
+        // starts at the level the slider shows instead of 100%.
+        video.volume = htEffectiveVolume() / 100.0;
 
         // Append video to container
         container.appendChild(video);
@@ -1754,6 +1798,11 @@ public class HoverTrailerController : ControllerBase
         }});
 
         seekEl.addEventListener('pointerdown', () => {{ isSeeking = true; }});
+        // 'change' does not fire when the thumb is released where it was
+        // grabbed, so end the seek on release too or the bar stays frozen.
+        ['pointerup', 'pointercancel'].forEach(type => seekEl.addEventListener(type, () => {{
+            setTimeout(() => {{ isSeeking = false; }}, 100);
+        }}));
         seekEl.addEventListener('input', (e) => {{
             e.stopPropagation();
             if (isSeeking) curEl.textContent = fmtTime(parseFloat(seekEl.value));
@@ -1938,6 +1987,11 @@ public class HoverTrailerController : ControllerBase
         }});
 
         seekEl.addEventListener('pointerdown', () => {{ isSeeking = true; }});
+        // 'change' does not fire when the thumb is released where it was
+        // grabbed, so end the seek on release too or the bar stays frozen.
+        ['pointerup', 'pointercancel'].forEach(type => seekEl.addEventListener(type, () => {{
+            setTimeout(() => {{ isSeeking = false; }}, 100);
+        }}));
         seekEl.addEventListener('input', (e) => {{
             e.stopPropagation();
             if (isSeeking) curEl.textContent = fmtTime(parseFloat(seekEl.value));
@@ -2042,10 +2096,7 @@ public class HoverTrailerController : ControllerBase
             // Layout shifts (card images loading, scrollbar appearing) reposition
             // the preview off-scroll. The halo's scroll-only listener won't catch
             // these, so drive halo updates from the same frame the preview moves.
-            if (BACKGROUND_BLUR_MODE === 'Halo') {{
-                const backdrop = document.getElementById('hover-trailer-backdrop');
-                if (backdrop) trackHaloPosition(backdrop);
-            }}
+            syncHalo();
             return true;
         }}
         function tick() {{
@@ -2101,14 +2152,16 @@ public class HoverTrailerController : ControllerBase
         }}
 
         // ── Move ──
-        let mStartX, mStartY, mLeft, mTop;
+        let mStartX, mStartY, mLeft, mTop, mMoved;
         function onMoveMove(e) {{
+            if (e.clientX !== mStartX || e.clientY !== mStartY) mMoved = true;
             const c = clampAnchorToViewport(
                 mLeft + (e.clientX - mStartX),
                 mTop + (e.clientY - mStartY),
                 container.offsetWidth, container.offsetHeight);
             container.style.left = c.x + 'px';
             container.style.top = c.y + 'px';
+            syncHalo();
         }}
         // Shared teardown: runs on pointerup AND pointercancel (browser-stolen
         // gesture — context menu, focus loss, etc.) so the move listener is
@@ -2121,8 +2174,9 @@ public class HoverTrailerController : ControllerBase
             moveGrip.classList.remove('ht-grabbing');
             try {{ moveGrip.releasePointerCapture(e.pointerId); }} catch (_) {{}}
             // Skip persistence (and a detached-element rect) if the preview was
-            // torn down mid-drag.
-            if (container.isConnected && currentPreview === container) {{
+            // torn down mid-drag. A plain click on the grip is not a move and
+            // must not pin the preview to its current spot.
+            if (mMoved && container.isConnected && currentPreview === container) {{
                 const r = container.getBoundingClientRect();
                 htWritePrefs({{ posXPct: r.left / window.innerWidth, posYPct: r.top / window.innerHeight }});
             }}
@@ -2134,7 +2188,7 @@ public class HoverTrailerController : ControllerBase
             moveGrip.classList.add('ht-grabbing');
             try {{ moveGrip.setPointerCapture(e.pointerId); }} catch (_) {{}}
             const r = anchorAbsolute();
-            mStartX = e.clientX; mStartY = e.clientY; mLeft = r.left; mTop = r.top;
+            mStartX = e.clientX; mStartY = e.clientY; mLeft = r.left; mTop = r.top; mMoved = false;
             moveGrip.addEventListener('pointermove', onMoveMove);
             moveGrip.addEventListener('pointerup', endMove);
             moveGrip.addEventListener('pointercancel', endMove);
@@ -2147,7 +2201,10 @@ public class HoverTrailerController : ControllerBase
         }});
 
         // ── Resize (aspect-locked to the horizontal drag) ──
-        let rStartX, rStartW, rAspect;
+        // The grip is the top-right corner, so the bottom-left one stays put.
+        // Growing downward pushed the controls bar of a bottom-pinned preview
+        // off-screen.
+        let rStartX, rStartW, rAspect, rLeft, rBottom;
         function onResizeMove(e) {{
             const minW = 160;
             let nw = rStartW + (e.clientX - rStartX);
@@ -2157,14 +2214,18 @@ public class HoverTrailerController : ControllerBase
                 nh = Math.round(window.innerHeight * 0.95);
                 nw = Math.round(nh * rAspect);
             }}
+            const c = clampAnchorToViewport(rLeft, rBottom - nh, nw, nh);
             container.style.width = nw + 'px';
             container.style.height = nh + 'px';
+            container.style.left = c.x + 'px';
+            container.style.top = c.y + 'px';
             if (innerEl) {{
                 const sx = nw / NATIVE_IFRAME_DIMS.w;
                 const sy = nh / NATIVE_IFRAME_DIMS.h;
                 innerEl.style.transform = `scale(${{sx}}, ${{sy}})`;
                 innerEl.style.clipPath = `inset(0 round ${{Math.round(PREVIEW_BORDER_RADIUS / sx)}}px)`;
             }}
+            syncHalo();
         }}
         function endResize(e) {{
             resizeGrip.removeEventListener('pointermove', onResizeMove);
@@ -2176,6 +2237,11 @@ public class HoverTrailerController : ControllerBase
                 // Store width fraction + aspect (not a height fraction) so the
                 // locked ratio survives a different-aspect viewport on restore.
                 htWritePrefs({{ wPct: r.width / window.innerWidth, aspect: (r.width / r.height) || (16 / 9) }});
+                // Resizing moves the top edge, so a remembered position has to
+                // follow. Without one the preset anchor stays in charge.
+                if (htSavedPosition(r.width, r.height)) {{
+                    htWritePrefs({{ posXPct: r.left / window.innerWidth, posYPct: r.top / window.innerHeight }});
+                }}
             }}
             setTimeout(() => {{ htInteracting = false; }}, 50);
         }}
@@ -2185,6 +2251,7 @@ public class HoverTrailerController : ControllerBase
             try {{ resizeGrip.setPointerCapture(e.pointerId); }} catch (_) {{}}
             const r = anchorAbsolute();
             rStartX = e.clientX; rStartW = r.width; rAspect = (r.width / r.height) || (16 / 9);
+            rLeft = r.left; rBottom = r.bottom;
             resizeGrip.addEventListener('pointermove', onResizeMove);
             resizeGrip.addEventListener('pointerup', endResize);
             resizeGrip.addEventListener('pointercancel', endResize);
@@ -2260,6 +2327,7 @@ public class HoverTrailerController : ControllerBase
             if (ENABLE_PERSISTENT_PREVIEW && currentCardElement !== element) {{
                 hidePreview();
             }} else {{
+                hideProgressIndicator(element);
                 return;
             }}
         }}
@@ -2398,6 +2466,7 @@ public class HoverTrailerController : ControllerBase
 
                 // Set current preview and card element BEFORE registering event listeners
                 // to avoid race conditions
+                container.classList.add('ht-preview', 'ht-passthrough'); // passthrough until it is visible
                 document.body.appendChild(container);
                 currentPreview = container;
                 currentCardElement = element;
@@ -2479,6 +2548,7 @@ public class HoverTrailerController : ControllerBase
                     setTimeout(() => {{
                         if (currentPreview === container) {{
                             container.style.opacity = PREVIEW_OPACITY;
+                            container.classList.remove('ht-passthrough');
                             applyBackgroundBlur();
                             log('YouTube preview visible');
                         }}
@@ -2492,6 +2562,7 @@ public class HoverTrailerController : ControllerBase
                         }}
                         log('Local video loadeddata event fired');
                         container.style.opacity = PREVIEW_OPACITY;
+                        container.classList.remove('ht-passthrough');
                         applyBackgroundBlur();
                         video.play().catch(e => {{
                             log('Error playing local video:', e.name + ': ' + e.message);
@@ -2560,6 +2631,13 @@ public class HoverTrailerController : ControllerBase
 
                             container.style.width = scaledWidth + 'px';
                             container.style.height = scaledHeight + 'px';
+                            // The remembered position was clamped for the size
+                            // before the video's own dimensions were known.
+                            const pos = PREVIEW_POSITIONING_MODE === 'Center' ? htSavedPosition(scaledWidth, scaledHeight) : null;
+                            if (pos) {{
+                                container.style.left = pos.x + 'px';
+                                container.style.top = pos.y + 'px';
+                            }}
                             log(`Applied ${{PREVIEW_SIZE_PERCENTAGE}}% scaling: ${{scaledWidth}}x${{scaledHeight}}`);
                             log('Adjusted container for fit content mode:', scaledWidth + 'x' + scaledHeight);
                         }} catch (error) {{
@@ -2666,6 +2744,7 @@ public class HoverTrailerController : ControllerBase
 
             // Fade out animation
             currentPreview.style.opacity = '0';
+            currentPreview.classList.add('ht-passthrough');
 
             // Clear references immediately to prevent race conditions
             currentPreview = null;
@@ -2688,11 +2767,7 @@ public class HoverTrailerController : ControllerBase
     }}
 
     function attachHoverListeners() {{
-        // Require .card class to skip Jellyfin's title <a> links (textActionButton),
-        // and exclude .chapterCard so scene/chapter buttons on details pages don't
-        // fire. Both data-type and data-itemtype variants exist across Jellyfin
-        // versions so we accept either.
-        const itemCards = document.querySelectorAll('.card[data-type=""Movie""]:not(.chapterCard), .card[data-type=""Series""]:not(.chapterCard), .card[data-itemtype=""Movie""]:not(.chapterCard), .card[data-itemtype=""Series""]:not(.chapterCard)');
+        const itemCards = document.querySelectorAll(CARD_SELECTOR);
         let newCardsCount = 0;
 
         itemCards.forEach(card => {{
@@ -2815,18 +2890,18 @@ public class HoverTrailerController : ControllerBase
 
     // Re-attach listeners when navigation occurs (debounced)
     const observer = new MutationObserver((mutations) => {{
-        // Check if any mutations added item cards (Movie or Series)
+        // Check if any mutations added item cards (Movie, Series or Season)
         let hasItemCardChanges = false;
         for (const mutation of mutations) {{
             if (mutation.addedNodes.length > 0) {{
                 for (const node of mutation.addedNodes) {{
                     if (node.nodeType === 1) {{ // Element node
                         // Check if it's an item card or contains item cards
-                        if (node.matches && node.matches('.card[data-type=""Movie""]:not(.chapterCard), .card[data-type=""Series""]:not(.chapterCard), .card[data-itemtype=""Movie""]:not(.chapterCard), .card[data-itemtype=""Series""]:not(.chapterCard)')) {{
+                        if (node.matches && node.matches(CARD_SELECTOR)) {{
                             hasItemCardChanges = true;
                             break;
                         }}
-                        if (node.querySelector && node.querySelector('.card[data-type=""Movie""]:not(.chapterCard), .card[data-type=""Series""]:not(.chapterCard), .card[data-itemtype=""Movie""]:not(.chapterCard), .card[data-itemtype=""Series""]:not(.chapterCard)')) {{
+                        if (node.querySelector && node.querySelector(CARD_SELECTOR)) {{
                             hasItemCardChanges = true;
                             break;
                         }}

@@ -108,7 +108,7 @@
                                     <input id="EnableHoverPreview" name="EnableHoverPreview" type="checkbox" is="emby-checkbox" />
                                     <span>Enable Hover Preview Feature</span>
                                 </label>
-                                <div class="fieldDescription">Enable hover previews for movie and series cards</div>
+                                <div class="fieldDescription">Enable hover previews for movie, series and season cards</div>
                             </div>
 
                             <div class="checkboxContainer checkboxContainer-withDescription">
@@ -131,6 +131,14 @@
                                     <span>Enable Theme Video Fallback</span>
                                 </label>
                                 <div class="fieldDescription">Play the item's theme video when no trailer is available</div>
+                            </div>
+
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableSeasonSeriesFallback" name="EnableSeasonSeriesFallback" type="checkbox" is="emby-checkbox" />
+                                    <span>Use the Series Trailer for Seasons</span>
+                                </label>
+                                <div class="fieldDescription">Play the series trailer when a season has no trailer of its own. Jellyfin does not download trailers for seasons, so without this most seasons have none.</div>
                             </div>
 
                             <div class="checkboxContainer checkboxContainer-withDescription">
@@ -183,17 +191,17 @@
                                 <div class="inputContainer">
                                     <label class="inputLabel inputLabelUnfocused" for="PreviewOffsetX">Horizontal Offset (px)</label>
                                     <input id="PreviewOffsetX" name="PreviewOffsetX" type="number" min="-2000" max="2000" is="emby-input" />
-                                    <div class="fieldDescription">In Custom mode: horizontal offset from viewport center. In Anchor to Card mode: horizontal offset from card center (-2000 to +2000 px).</div>
+                                    <div class="fieldDescription">Horizontal offset from the center of the card (-2000 to +2000 px).</div>
                                 </div>
 
                                 <div class="inputContainer">
                                     <label class="inputLabel inputLabelUnfocused" for="PreviewOffsetY">Vertical Offset (px)</label>
                                     <input id="PreviewOffsetY" name="PreviewOffsetY" type="number" min="-2000" max="2000" is="emby-input" />
-                                    <div class="fieldDescription">In Custom mode: vertical offset from viewport center. In Anchor to Card mode: vertical offset from card center (-2000 to +2000 px).</div>
+                                    <div class="fieldDescription">Vertical offset from the center of the card (-2000 to +2000 px).</div>
                                 </div>
                             </div>
 
-                            <div class="checkboxContainer" id="anchorPinContainer">
+                            <div class="checkboxContainer checkboxContainer-withDescription" id="anchorPinContainer">
                                 <label class="emby-checkbox-label">
                                     <input id="EnableAnchorPinToViewport" name="EnableAnchorPinToViewport" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
                                     <span class="checkboxLabel">Pin preview to viewport</span>
@@ -201,7 +209,7 @@
                                 <div class="fieldDescription">Anchor to Card only. When enabled, the preview stays fully on-screen — it follows the card while visible, then pins to the nearest viewport edge once the card scrolls past. When disabled (default), the preview tracks the card literally and may clip at the screen edges or scroll out of view with its card.</div>
                             </div>
 
-                            <div class="checkboxContainer">
+                            <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
                                     <input id="EnablePersistentPreview" name="EnablePersistentPreview" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
                                     <span class="checkboxLabel">Keep preview playing after cursor leaves card</span>
@@ -209,7 +217,7 @@
                                 <div class="fieldDescription">When enabled, the preview stays visible until you click anywhere or press Escape. (With "Don't replace a playing trailer" off, hovering a different card swaps to its trailer.)</div>
                             </div>
 
-                            <div class="checkboxContainer" id="lockTrailerContainer">
+                            <div class="checkboxContainer checkboxContainer-withDescription" id="lockTrailerContainer">
                                 <label class="emby-checkbox-label">
                                     <input id="LockTrailerWhilePlaying" name="LockTrailerWhilePlaying" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
                                     <span class="checkboxLabel">Don't replace a playing trailer when the cursor moves over other cards</span>
@@ -217,7 +225,7 @@
                                 <div class="fieldDescription">When enabled (default), a trailer that is already playing or loading is never torn down to start another card's trailer — so moving the cursor across the grid won't accidentally switch trailers. To watch a different one, dismiss the current preview first (click away or press Escape). Requires the persistent option above. When disabled, hovering a different card long enough swaps to its trailer (the previous behaviour).</div>
                             </div>
 
-                            <div class="checkboxContainer" id="trailerControlsContainer">
+                            <div class="checkboxContainer checkboxContainer-withDescription" id="trailerControlsContainer">
                                 <label class="emby-checkbox-label">
                                     <input id="EnableTrailerControls" name="EnableTrailerControls" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
                                     <span class="checkboxLabel">Show trailer controls (play/pause, seek, volume, fullscreen)</span>
@@ -225,7 +233,7 @@
                                 <div class="fieldDescription">Overlay an interactive control bar on trailer previews (YouTube and local). Requires the persistent option above — without it the preview is dismissed when the cursor leaves the card before you can reach the controls.</div>
                             </div>
 
-                            <div class="checkboxContainer">
+                            <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
                                     <input id="EnableTrailerLoop" name="EnableTrailerLoop" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
                                     <span class="checkboxLabel">Loop trailer when it ends</span>
@@ -233,7 +241,7 @@
                                 <div class="fieldDescription">When enabled (default), the trailer restarts from the beginning once it finishes. When disabled, the preview is dismissed automatically as soon as the trailer ends.</div>
                             </div>
 
-                            <div class="checkboxContainer">
+                            <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
                                     <input id="EnableFocusTrigger" name="EnableFocusTrigger" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
                                     <span class="checkboxLabel">Trigger preview on keyboard / D-pad focus</span>
@@ -264,13 +272,13 @@
 
                             <div class="inputContainer" id="fitContentSizeContainer" style="display: none;">
                                 <label class="inputLabel inputLabelUnfocused" for="PreviewSizePercentage">Content Scale Percentage (%)</label>
-                                <input id="PreviewSizePercentage" name="PreviewSizePercentage" type="number" min="50" max="1500" step="10" is="emby-input" />
+                                <input id="PreviewSizePercentage" name="PreviewSizePercentage" type="number" min="50" max="1500" step="1" is="emby-input" />
                                 <div class="fieldDescription">Scale the content-fitted preview size (50-1500%)</div>
                             </div>
 
                             <div class="inputContainer">
                                 <label class="inputLabel inputLabelUnfocused" for="PreviewOpacity">Preview Opacity</label>
-                                <input id="PreviewOpacity" name="PreviewOpacity" type="number" min="0" max="1.0" step="0.1" is="emby-input" />
+                                <input id="PreviewOpacity" name="PreviewOpacity" type="number" min="0" max="1.0" step="0.05" is="emby-input" />
                                 <div class="fieldDescription">Transparency of the preview (0.0 = transparent, 1.0 = opaque)</div>
                             </div>
 
@@ -415,6 +423,7 @@
 
                     // Trailer Fallback Settings
                     document.querySelector('#EnableThemeVideoFallback').checked = config.EnableThemeVideoFallback || false;
+                    document.querySelector('#EnableSeasonSeriesFallback').checked = config.EnableSeasonSeriesFallback || false;
                     document.querySelector('#EnableHoverProgressIndicator').checked = config.EnableHoverProgressIndicator !== false;
 
                     // Debug Settings
@@ -465,6 +474,7 @@
 
                     // Trailer Fallback Settings
                     config.EnableThemeVideoFallback = document.querySelector('#EnableThemeVideoFallback').checked;
+                    config.EnableSeasonSeriesFallback = document.querySelector('#EnableSeasonSeriesFallback').checked;
                     config.EnableHoverProgressIndicator = document.querySelector('#EnableHoverProgressIndicator').checked;
 
                     // Debug Settings
@@ -504,7 +514,7 @@
             function updatePositioningModeVisibility() {
                 const positioningMode = document.querySelector('#PreviewPositioningMode').value;
                 const customPositionContainer = document.querySelector('#customPositionContainer');
-                // Offsets apply in Custom (viewport-relative) and AnchorToCard (card-relative).
+                // Offsets from the card center apply in Custom and AnchorToCard.
                 const showOffsets = positioningMode === 'Custom' || positioningMode === 'AnchorToCard';
                 customPositionContainer.style.display = showOffsets ? 'block' : 'none';
                 // Pin to Viewport is meaningful only for AnchorToCard.
@@ -537,6 +547,16 @@
                 e.preventDefault();
                 saveConfiguration();
                 return false;
+            });
+
+            // The browser refuses to submit a form with an invalid field, and shows
+            // nothing if that field is hidden by the current mode. Clamp those
+            // before validation runs (Enter also triggers this click).
+            document.querySelector('#HoverTrailerConfigForm [type="submit"]').addEventListener('click', () => {
+                document.querySelectorAll('#HoverTrailerConfigForm input[type="number"]').forEach(el => {
+                    if (el.offsetParent !== null || el.checkValidity()) return;
+                    el.value = Math.min(Number(el.max), Math.max(Number(el.min), Math.round(Number(el.value))));
+                });
             });
 
             // Add event listener for sizing mode dropdown

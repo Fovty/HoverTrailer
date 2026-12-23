@@ -4,6 +4,21 @@ User-facing changes per release. The release workflow copies the section of the
 tagged version into the GitHub release and into the plugin catalog entry, so a
 new version needs its `## vX.Y.Z.W` section here before the tag is pushed.
 
+## v0.5.0.0
+
+- New: trailer previews on season cards. A season plays its own trailer if there is a local file for it (#28).
+- New: "Use the Series Trailer for Seasons". A season without its own trailer plays the one of its series. On by default (#28).
+- Fixed: the Halo blur follows the preview while you drag or resize it. It used to stay at the old spot until you scrolled.
+- Fixed: clicking or hovering the picture of a local trailer no longer goes through to the card underneath, which closed the preview and opened the details page. The control bar now also appears when you point at the picture.
+- Fixed: resizing a preview in a bottom corner no longer pushes its controls off-screen. The bottom left corner stays in place.
+- Fixed: a remembered position near the edge no longer puts a local trailer partly off-screen.
+- Fixed: the seek bar no longer freezes after a click on its handle.
+- Fixed: with preview audio off, unmuting a local trailer uses the configured volume instead of 100%.
+- Fixed: fullscreen shows the whole picture of a local trailer instead of cropping it, and trailers no longer have rounded corners there.
+- Fixed: progress bars no longer stay behind on cards.
+- Fixed: a click on the move handle without dragging no longer pins the preview to its current position.
+- Fixed: the settings page no longer ignores Save when a field hidden by the current mode has an invalid value.
+
 ## v0.4.2.0
 
 - Fixed: clicking a card no longer starts its trailer a moment later. With a hover delay above two seconds the trailer used to play invisibly over the details page or the movie, with the page blurred (#27).

@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Trailer previews on hover for Jellyfin.</b><br>
-  Point at a movie or series card and its trailer starts playing, like on Netflix.
+  Point at a movie, series or season card and its trailer starts playing, like on Netflix.
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
   <a href="https://ko-fi.com/fovty"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
-HoverTrailer adds trailer previews to the Jellyfin web interface. It plays a local trailer file if the item has one, a YouTube trailer otherwise, and can fall back to the theme video. Position, size, background blur and player controls are set on the plugin's settings page.
+HoverTrailer adds trailer previews to the Jellyfin web interface. It plays a local trailer file if the item has one, a YouTube trailer otherwise, and can fall back to the theme video. A season without its own trailer plays the one of its series. Position, size, background blur and player controls are set on the plugin's settings page.
 
 ## Demo
 
@@ -91,7 +91,7 @@ What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
 1. Check that the item has a trailer in Jellyfin: a local trailer file or a trailer URL in its metadata.
 2. Turn on **Enable Debug Mode** in the plugin settings, reload, and look for `[HoverTrailer]` lines in the browser console (F12).
-3. YouTube sometimes refuses to play behind a VPN. Local trailer files avoid that; Jellyfin's [naming rules for extras](https://jellyfin.org/docs/general/server/media/movies/#extras) apply, for example `Movie Name (2020)-trailer.mp4`.
+3. YouTube sometimes refuses to play behind a VPN. Local trailer files avoid that; Jellyfin's [naming rules for extras](https://jellyfin.org/docs/general/server/media/movies/#extras) apply, for example `Movie Name (2020)-trailer.mp4`. Seasons need a local file for their own trailer, in a `trailers` folder inside the season folder; Jellyfin does not keep trailer URLs for seasons.
 
 **`Access to the path '/usr/share/jellyfin/web/index.html' is denied`**
 
