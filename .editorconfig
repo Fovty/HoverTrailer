@@ -25,6 +25,12 @@ indent_size = 2
 indent_style = space
 indent_size = 2
 
+# Web client script, styles and tests
+[*.{js,css}]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+
 # JSON files
 [*.{json,json5}]
 indent_style = space

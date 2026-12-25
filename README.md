@@ -16,7 +16,7 @@
   <a href="https://ko-fi.com/fovty"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
-HoverTrailer adds trailer previews to the Jellyfin web interface. It plays a local trailer file if the item has one, a YouTube trailer otherwise, and can fall back to the theme video. A season without its own trailer plays the one of its series. Position, size, background blur and player controls are set on the plugin's settings page.
+HoverTrailer adds trailer previews to the Jellyfin web interface. It plays a local trailer file if the item has one, a YouTube trailer otherwise, and can fall back to the theme video. A season without its own trailer plays the one of its series. If an item has several trailers, you can switch between them. Position, size, background blur and player controls are set on the plugin's settings page.
 
 ## Demo
 
@@ -26,12 +26,12 @@ HoverTrailer adds trailer previews to the Jellyfin web interface. It plays a loc
 
 <table>
 <tr>
-<td align="center"><b>Anchor to Card with Halo blur</b></td>
-<td align="center"><b>Fix Position with player controls</b></td>
+<td align="center"><b>Over the card, with blur around it</b></td>
+<td align="center"><b>Fixed place on the screen, with player controls</b></td>
 </tr>
 <tr>
 <td><img src="assets/preview_anchor.jpg" alt="Trailer preview anchored to its card, with the neighbouring posters blurred" width="420"></td>
-<td><img src="assets/preview_fix_position.jpg" alt="Trailer preview pinned to a corner, with the control bar and the move and resize handles" width="420"></td>
+<td><img src="assets/preview_fix_position.jpg" alt="Trailer preview pinned to a corner, with title, control bar and the move and resize handles" width="420"></td>
 </tr>
 </table>
 
@@ -75,7 +75,7 @@ What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
 - **Touch devices**: hover needs a pointer, so the plugin turns itself off on phones, tablets and other devices that report a touchscreen. This includes laptops with a touchscreen.
 - **Native mobile and TV apps** do not load the web interface, so the plugin has no effect there.
-- **First hover is muted**: browsers block autoplay with sound until you have interacted with the page. Click anywhere once and later previews have audio.
+- **First hover is muted**: browsers block autoplay with sound until you have interacted with the page. Click the preview or anywhere on the page once and you have sound.
 - **YouTube previews are always 16:9**, because the real aspect ratio of an embedded YouTube video cannot be read.
 - **Seeking in local trailers** works when the browser can play the file itself (H.264, VP9 or AV1 video with AAC, MP3, Opus, Vorbis or FLAC audio). Other files, for example HEVC video or AC3/DTS audio, play through Jellyfin's remux, which cannot seek, so the seek bar is hidden.
 
@@ -84,13 +84,14 @@ What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 **No preview appears**
 
 1. Check that the plugin is listed and enabled in the dashboard, and that the server was restarted after installing.
-2. Hard reload the page (Ctrl+Shift+R, or Cmd+Shift+R on macOS). The browser caches the client script.
-3. Use a desktop browser. Touch devices are skipped on purpose.
+2. Open the plugin's settings. The box at the top says whether the script reaches the web client.
+3. Reload the page. After an update from 0.5.0.0 or older, reload it once with Ctrl+Shift+R (Cmd+Shift+R on macOS).
+4. Use a desktop browser. Touch devices are skipped on purpose.
 
 **A trailer does not play**
 
 1. Check that the item has a trailer in Jellyfin: a local trailer file or a trailer URL in its metadata.
-2. Turn on **Enable Debug Mode** in the plugin settings, reload, and look for `[HoverTrailer]` lines in the browser console (F12).
+2. Turn on **Debug logging** in the plugin settings, reload, and look for `[HoverTrailer]` lines in the browser console (F12).
 3. YouTube sometimes refuses to play behind a VPN. Local trailer files avoid that; Jellyfin's [naming rules for extras](https://jellyfin.org/docs/general/server/media/movies/#extras) apply, for example `Movie Name (2020)-trailer.mp4`. Seasons need a local file for their own trailer, in a `trailers` folder inside the season folder; Jellyfin does not keep trailer URLs for seasons.
 
 **`Access to the path '/usr/share/jellyfin/web/index.html' is denied`**
@@ -126,10 +127,17 @@ Requires the .NET 10 SDK.
 ```bash
 git clone https://github.com/Fovty/HoverTrailer.git
 cd HoverTrailer
-dotnet build --configuration Release --property:TreatWarningsAsErrors=false
+dotnet build --configuration Release
 ```
 
-The switch is needed because the project treats analyzer warnings as errors and does not build clean without it. The plugin is `Fovty.Plugin.HoverTrailer/bin/Release/net10.0/Fovty.Plugin.HoverTrailer.dll`.
+The plugin is `Fovty.Plugin.HoverTrailer/bin/Release/net10.0/Fovty.Plugin.HoverTrailer.dll`. The script for the web client is in `Fovty.Plugin.HoverTrailer/Web`. Its tests run in a real browser and need Node.js:
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
 
 ## Contributing
 

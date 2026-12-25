@@ -5,571 +5,410 @@
     <title>HoverTrailer</title>
 </head>
 <body>
-    <div id="HoverTrailerConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div id="HoverTrailerConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox,emby-linkbutton">
         <style>
-            .hovertrailer-header {
-                margin-bottom: 2em;
-                padding: 1em;
-                background-color: rgba(255, 255, 255, 0.05);
-                border-radius: 8px;
-                border-left: 4px solid #00a4dc;
-            }
-            .hovertrailer-header h2 {
-                margin: 0 0 0.5em 0;
-                color: #00a4dc;
-                font-weight: 600;
-            }
-            .hovertrailer-header .recommendation {
-                margin: 0;
-                font-size: 0.9em;
-                opacity: 0.9;
-            }
-            .hovertrailer-header .recommendation a {
-                color: #00a4dc;
-                font-weight: bold;
-                text-decoration: none;
-            }
-            .hovertrailer-header .recommendation a:hover {
-                text-decoration: underline;
-            }
-            .hovertrailer-fieldset {
-                margin-bottom: 2.5em;
-                border: 1px solid rgba(0, 164, 220, 0.2);
-                border-radius: 8px;
-                padding: 0;
-                background-color: rgba(255, 255, 255, 0.02);
-            }
-            .hovertrailer-legend {
-                padding: 0.5em 1em;
-                margin: 0 1em;
-                background-color: rgba(0, 164, 220, 0.1);
-                border: 1px solid rgba(0, 164, 220, 0.3);
+            #HoverTrailerConfigPage .ht-section { margin-bottom: 2.5em; }
+            #HoverTrailerConfigPage .ht-types { display: flex; flex-wrap: wrap; gap: 0 2em; margin-bottom: 1.8em; }
+            #HoverTrailerConfigPage .ht-types label { width: auto; }
+            #HoverTrailerConfigPage .ht-note { margin-bottom: 1.5em; }
+            #HoverTrailerConfigPage .ht-status {
+                margin: 1em 0 2em;
+                padding: 0.8em 1em;
+                border-left: 4px solid var(--jf-palette-primary-main, #00a4dc);
                 border-radius: 4px;
-                color: #00a4dc;
-                font-weight: 600;
-                font-size: 1.1em;
+                background: rgba(128, 128, 128, 0.15);
             }
-            .hovertrailer-fieldset-content {
-                padding: 1.5em;
-            }
-            .hovertrailer-section-description {
-                margin-bottom: 1.5em;
-                padding: 0.75em;
-                background-color: rgba(255, 255, 255, 0.05);
-                border-radius: 4px;
-                font-size: 0.9em;
-                opacity: 0.9;
-            }
-            .checkboxContainer {
-                margin-bottom: 1.5em;
-            }
-            .checkboxContainer-withDescription {
-                margin-bottom: 1.5em;
-            }
-            .checkboxContainer .fieldDescription {
-                margin-top: 0.5em;
-                margin-left: 1.5em;
-            }
-            .inputContainer {
-                margin-bottom: 1.5em;
-            }
-            .selectContainer {
-                margin-bottom: 1.5em;
-            }
-            .hovertrailer-save-container {
-                margin-top: 2em;
-                padding-top: 1.5em;
-                border-top: 1px solid rgba(255, 255, 255, 0.1);
-            }
+            #HoverTrailerConfigPage .ht-status.ht-problem { border-left-color: #e08a2e; }
+            #HoverTrailerConfigPage [hidden] { display: none !important; }
         </style>
         <div data-role="content">
             <div class="content-primary">
                 <form id="HoverTrailerConfigForm">
-                    <!-- Header Section -->
-                    <div class="hovertrailer-header">
-                        <h2>HoverTrailer Plugin Configuration</h2>
-                        <p class="recommendation">
-                            <strong>Recommendation:</strong> For downloading trailers, consider using
-                            <a href="https://github.com/nandyalu/trailarr" target="_blank">trailarr</a>
-                            to automatically download and organize trailers for your media library.
-                        </p>
+                    <div class="sectionTitleContainer flex align-items-center">
+                        <h2 class="sectionTitle">HoverTrailer</h2>
+                        <a is="emby-linkbutton" class="raised button-alt headerHelpButton" href="https://github.com/Fovty/HoverTrailer" target="_blank" rel="noopener">Help</a>
                     </div>
+                    <div id="HoverTrailerStatus" class="ht-status" role="status" hidden></div>
 
-                    <!-- Hover Preview Settings -->
-                    <fieldset class="hovertrailer-fieldset verticalSection-extrabottompadding">
-                        <legend class="hovertrailer-legend">Hover Preview Settings</legend>
-                        <div class="hovertrailer-fieldset-content">
-                            <div class="hovertrailer-section-description">
-                                Configure the basic behavior and timing of hover preview functionality.
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">When a trailer plays</h2>
+                            <div class="checkboxContainer">
                                 <label class="emby-checkbox-label">
-                                    <input id="EnableHoverPreview" name="EnableHoverPreview" type="checkbox" is="emby-checkbox" />
-                                    <span>Enable Hover Preview Feature</span>
+                                    <input id="EnableHoverPreview" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Turn on trailer previews</span>
                                 </label>
-                                <div class="fieldDescription">Enable hover previews for movie, series and season cards</div>
                             </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
+                            <div class="ht-types" role="group" aria-label="Cards with previews">
                                 <label class="emby-checkbox-label">
-                                    <input id="InjectClientScript" name="InjectClientScript" type="checkbox" is="emby-checkbox" />
-                                    <span>Inject Client Script</span>
+                                    <input id="EnableForMovies" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Movies</span>
                                 </label>
-                                <div class="fieldDescription">Inject client-side script for hover preview functionality</div>
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableForSeries" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Series</span>
+                                </label>
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableForSeasons" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Seasons</span>
+                                </label>
                             </div>
-
+                            <div class="selectContainer">
+                                <label class="selectLabel" for="HoverTriggerMode">Start the preview by</label>
+                                <select id="HoverTriggerMode" is="emby-select" class="emby-select-withcolor emby-select" data-setting>
+                                    <option value="Card">Pointing at the card</option>
+                                    <option value="Button">Pointing at or clicking a small trailer button on the card</option>
+                                </select>
+                                <div class="fieldDescription">The button appears in the corner of the card you point at.</div>
+                            </div>
                             <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="HoverDelayMs">Hover Delay (ms)</label>
-                                <input id="HoverDelayMs" name="HoverDelayMs" type="number" min="100" max="10000" is="emby-input" />
-                                <div class="fieldDescription">Delay before showing hover preview (100-10000 milliseconds)</div>
+                                <label class="inputLabel inputLabelUnfocused" for="HoverDelayMs">Delay (milliseconds)</label>
+                                <input id="HoverDelayMs" type="number" min="0" max="10000" required is="emby-input" data-setting />
+                                <div class="fieldDescription">How long the pointer has to rest before the trailer starts. 1000 is one second. Clicking the trailer button starts it right away.</div>
                             </div>
-
+                            <div class="checkboxContainer">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableHoverProgressIndicator" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Show the delay as a bar on the card</span>
+                                </label>
+                            </div>
+                            <div class="checkboxContainer">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableFocusTrigger" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Also start when a card gets keyboard or remote control focus</span>
+                                </label>
+                            </div>
                             <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
-                                    <input id="EnableThemeVideoFallback" name="EnableThemeVideoFallback" type="checkbox" is="emby-checkbox" />
-                                    <span>Enable Theme Video Fallback</span>
+                                    <input id="EnableToastNotifications" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Show messages</span>
                                 </label>
-                                <div class="fieldDescription">Play the item's theme video when no trailer is available</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnableSeasonSeriesFallback" name="EnableSeasonSeriesFallback" type="checkbox" is="emby-checkbox" />
-                                    <span>Use the Series Trailer for Seasons</span>
-                                </label>
-                                <div class="fieldDescription">Play the series trailer when a season has no trailer of its own. Jellyfin does not download trailers for seasons, so without this most seasons have none.</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnableHoverProgressIndicator" name="EnableHoverProgressIndicator" type="checkbox" is="emby-checkbox" />
-                                    <span>Enable Hover Progress Indicator</span>
-                                </label>
-                                <div class="fieldDescription">Show a progress bar on the card indicating when the trailer will start playing</div>
+                                <div class="fieldDescription">For example while a trailer is loading or when there is none.</div>
                             </div>
                         </div>
-                    </fieldset>
 
-                    <!-- Hover Preview Customization -->
-                    <fieldset class="hovertrailer-fieldset verticalSection-extrabottompadding">
-                        <legend class="hovertrailer-legend">Hover Preview Customization</legend>
-                        <div class="hovertrailer-fieldset-content">
-                            <div class="hovertrailer-section-description">
-                                Customize the appearance, positioning, and sizing of hover previews.
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">While it plays</h2>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnablePersistentPreview" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Keep the preview open when the pointer leaves the card</span>
+                                </label>
+                                <div class="fieldDescription">Close it with Escape, by clicking next to it or with the X in the player controls. If this is off, the preview closes as soon as the pointer leaves the card and has no controls.</div>
                             </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription" data-when="EnablePersistentPreview">
+                                <label class="emby-checkbox-label">
+                                    <input id="LockTrailerWhilePlaying" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Do not let other cards replace a playing trailer</span>
+                                </label>
+                                <div class="fieldDescription">The next trailer starts only after you have closed the current one.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription" data-when="EnablePersistentPreview">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableTrailerControls" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Show player controls</span>
+                                </label>
+                                <div class="fieldDescription">Pause, seek, volume, subtitles, fullscreen and switching between several trailers. Clicking the picture pauses, a double-click opens fullscreen. While the pointer is on the preview, Space, M, F, N, C and the arrow keys work too.</div>
+                            </div>
+                            <div class="checkboxContainer" data-when="EnablePersistentPreview&amp;EnableTrailerControls">
+                                <label class="emby-checkbox-label">
+                                    <input id="ShowTrailerTitle" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Show the title with a link to the details page</span>
+                                </label>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableSubtitles" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Subtitles for local trailers</span>
+                                </label>
+                                <div class="fieldDescription">Language and mode follow the subtitle settings in each user's Jellyfin profile. The player controls have a button to turn them on and off, and the browser remembers it.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableTrailerLoop" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Repeat the trailer</span>
+                                </label>
+                                <div class="fieldDescription">If this is off, the preview closes at the end.</div>
+                            </div>
+                            <div class="inputContainer">
+                                <label class="inputLabel inputLabelUnfocused" for="TrailerStartSeconds">Skip at the beginning (seconds)</label>
+                                <input id="TrailerStartSeconds" type="number" min="0" max="120" required is="emby-input" data-setting />
+                                <div class="fieldDescription">Useful for trailers that open with logos and rating cards. Does not work for local files that the server has to convert.</div>
+                            </div>
+                        </div>
 
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">Position and size</h2>
                             <div class="selectContainer">
-                                <label class="selectLabel" for="PreviewPositioningMode">Positioning Mode</label>
-                                <select id="PreviewPositioningMode" name="PreviewPositioningMode" is="emby-select" class="emby-select-withcolor emby-select">
-                                    <option value="Center">Fix Position (centered or pinned to a corner)</option>
-                                    <option value="Custom">Custom (Manual Positioning)</option>
-                                    <option value="AnchorToCard">Anchor to Card (Tethered, scrolls with poster)</option>
+                                <label class="selectLabel" for="PreviewPositioningMode">Position</label>
+                                <select id="PreviewPositioningMode" is="emby-select" class="emby-select-withcolor emby-select" data-setting>
+                                    <option value="AnchorToCard">Over the card, scrolls with it</option>
+                                    <option value="Custom">Over the card, stays where it opened</option>
+                                    <option value="Center">Fixed place on the screen</option>
                                 </select>
-                                <div class="fieldDescription">Choose how to position the preview window</div>
                             </div>
-
-                            <div class="selectContainer" id="fixPositionContainer">
-                                <label class="selectLabel" for="PreviewFixedPosition">Fixed Position</label>
-                                <select id="PreviewFixedPosition" name="PreviewFixedPosition" is="emby-select" class="emby-select-withcolor emby-select">
+                            <div class="selectContainer" data-when="PreviewPositioningMode=Center">
+                                <label class="selectLabel" for="PreviewFixedPosition">Place on the screen</label>
+                                <select id="PreviewFixedPosition" is="emby-select" class="emby-select-withcolor emby-select" data-setting>
                                     <option value="Center">Center</option>
-                                    <option value="TopLeft">Top Left</option>
-                                    <option value="TopRight">Top Right</option>
-                                    <option value="BottomLeft">Bottom Left</option>
-                                    <option value="BottomRight">Bottom Right</option>
+                                    <option value="TopLeft">Top left</option>
+                                    <option value="TopRight">Top right</option>
+                                    <option value="BottomLeft">Bottom left</option>
+                                    <option value="BottomRight">Bottom right</option>
                                 </select>
-                                <div class="fieldDescription">Fix Position mode: where the preview sits on screen. Positions are percentage-based for resolution independence. You can also drag the preview to move or resize it while it plays — that adjustment is remembered on this device.</div>
+                                <div class="fieldDescription">If the preview stays open, every user can move and resize it with the two handles at its top. Their browser remembers it.</div>
                             </div>
-
-                            <div class="inputContainer" id="fixMarginContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewFixedMarginPercent">Corner Margin (%)</label>
-                                <input id="PreviewFixedMarginPercent" name="PreviewFixedMarginPercent" type="number" min="0" max="45" is="emby-input" />
-                                <div class="fieldDescription">Gap from the screen edge for the four corner positions (0-45%). Ignored for Center.</div>
+                            <div class="inputContainer" data-when="PreviewPositioningMode=Center">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewFixedMarginPercent">Distance from the screen edge (%)</label>
+                                <input id="PreviewFixedMarginPercent" type="number" min="0" max="45" required is="emby-input" data-setting />
+                                <div class="fieldDescription">For the four corners.</div>
                             </div>
-
-                            <div id="customPositionContainer">
-                                <div class="inputContainer">
-                                    <label class="inputLabel inputLabelUnfocused" for="PreviewOffsetX">Horizontal Offset (px)</label>
-                                    <input id="PreviewOffsetX" name="PreviewOffsetX" type="number" min="-2000" max="2000" is="emby-input" />
-                                    <div class="fieldDescription">Horizontal offset from the center of the card (-2000 to +2000 px).</div>
-                                </div>
-
-                                <div class="inputContainer">
-                                    <label class="inputLabel inputLabelUnfocused" for="PreviewOffsetY">Vertical Offset (px)</label>
-                                    <input id="PreviewOffsetY" name="PreviewOffsetY" type="number" min="-2000" max="2000" is="emby-input" />
-                                    <div class="fieldDescription">Vertical offset from the center of the card (-2000 to +2000 px).</div>
-                                </div>
+                            <div class="inputContainer" data-when="PreviewPositioningMode=AnchorToCard,Custom">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewOffsetX">Horizontal offset (pixels)</label>
+                                <input id="PreviewOffsetX" type="number" min="-2000" max="2000" required is="emby-input" data-setting />
+                                <div class="fieldDescription">From the center of the card. Negative values move the preview to the left.</div>
                             </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription" id="anchorPinContainer">
+                            <div class="inputContainer" data-when="PreviewPositioningMode=AnchorToCard,Custom">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewOffsetY">Vertical offset (pixels)</label>
+                                <input id="PreviewOffsetY" type="number" min="-2000" max="2000" required is="emby-input" data-setting />
+                                <div class="fieldDescription">From the center of the card. Negative values move the preview up.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription" data-when="PreviewPositioningMode=AnchorToCard">
                                 <label class="emby-checkbox-label">
-                                    <input id="EnableAnchorPinToViewport" name="EnableAnchorPinToViewport" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Pin preview to viewport</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">Anchor to Card only. When enabled, the preview stays fully on-screen — it follows the card while visible, then pins to the nearest viewport edge once the card scrolls past. When disabled (default), the preview tracks the card literally and may clip at the screen edges or scroll out of view with its card.</div>
+                                    <input id="EnableAnchorPinToViewport" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Stop at the screen edge</span>
+                                </label>
+                                <div class="fieldDescription">Keeps the preview in view when its card is scrolled away.</div>
                             </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnablePersistentPreview" name="EnablePersistentPreview" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Keep preview playing after cursor leaves card</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">When enabled, the preview stays visible until you click anywhere or press Escape. (With "Don't replace a playing trailer" off, hovering a different card swaps to its trailer.)</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription" id="lockTrailerContainer">
-                                <label class="emby-checkbox-label">
-                                    <input id="LockTrailerWhilePlaying" name="LockTrailerWhilePlaying" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Don't replace a playing trailer when the cursor moves over other cards</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">When enabled (default), a trailer that is already playing or loading is never torn down to start another card's trailer — so moving the cursor across the grid won't accidentally switch trailers. To watch a different one, dismiss the current preview first (click away or press Escape). Requires the persistent option above. When disabled, hovering a different card long enough swaps to its trailer (the previous behaviour).</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription" id="trailerControlsContainer">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnableTrailerControls" name="EnableTrailerControls" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Show trailer controls (play/pause, seek, volume, fullscreen)</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">Overlay an interactive control bar on trailer previews (YouTube and local). Requires the persistent option above — without it the preview is dismissed when the cursor leaves the card before you can reach the controls.</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnableTrailerLoop" name="EnableTrailerLoop" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Loop trailer when it ends</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">When enabled (default), the trailer restarts from the beginning once it finishes. When disabled, the preview is dismissed automatically as soon as the trailer ends.</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnableFocusTrigger" name="EnableFocusTrigger" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Trigger preview on keyboard / D-pad focus</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">For TV browsers and keyboard-driven navigation: focusing a card with Tab or arrow keys also starts the preview after the hover delay. Mouse clicks do not re-trigger.</div>
-                            </div>
-
                             <div class="selectContainer">
-                                <label class="selectLabel" for="PreviewSizingMode">Sizing Mode</label>
-                                <select id="PreviewSizingMode" name="PreviewSizingMode" is="emby-select" class="emby-select-withcolor emby-select">
-                                    <option value="Manual">Manual (Set Width & Height)</option>
-                                    <option value="FitContent">Fit to Video Content</option>
+                                <label class="selectLabel" for="PreviewSizingMode">Size</label>
+                                <select id="PreviewSizingMode" is="emby-select" class="emby-select-withcolor emby-select" data-setting>
+                                    <option value="FitContent">Relative to the card</option>
+                                    <option value="Manual">Fixed width and height</option>
                                 </select>
-                                <div class="fieldDescription">Choose how to size the preview window</div>
                             </div>
-
-                            <div class="inputContainer" id="manualSizeContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewWidth">Preview Width (px)</label>
-                                <input id="PreviewWidth" name="PreviewWidth" type="number" min="200" max="800" is="emby-input" />
-                                <div class="fieldDescription">Width of the preview window (200-800 pixels)</div>
+                            <div class="inputContainer" data-when="PreviewSizingMode=FitContent">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewSizePercentage">Size (% of the card)</label>
+                                <input id="PreviewSizePercentage" type="number" min="50" max="1500" required is="emby-input" data-setting />
+                                <div class="fieldDescription">The preview keeps the shape of the video and never gets larger than the window.</div>
                             </div>
-
-                            <div class="inputContainer" id="manualSizeContainer2">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewHeight">Preview Height (px)</label>
-                                <input id="PreviewHeight" name="PreviewHeight" type="number" min="150" max="600" is="emby-input" />
-                                <div class="fieldDescription">Height of the preview window (150-600 pixels)</div>
+                            <div class="inputContainer" data-when="PreviewSizingMode=Manual">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewWidth">Width (pixels)</label>
+                                <input id="PreviewWidth" type="number" min="200" max="1920" required is="emby-input" data-setting />
                             </div>
-
-                            <div class="inputContainer" id="fitContentSizeContainer" style="display: none;">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewSizePercentage">Content Scale Percentage (%)</label>
-                                <input id="PreviewSizePercentage" name="PreviewSizePercentage" type="number" min="50" max="1500" step="1" is="emby-input" />
-                                <div class="fieldDescription">Scale the content-fitted preview size (50-1500%)</div>
+                            <div class="inputContainer" data-when="PreviewSizingMode=Manual">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewHeight">Height (pixels)</label>
+                                <input id="PreviewHeight" type="number" min="110" max="1080" required is="emby-input" data-setting />
                             </div>
+                        </div>
 
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewOpacity">Preview Opacity</label>
-                                <input id="PreviewOpacity" name="PreviewOpacity" type="number" min="0" max="1.0" step="0.05" is="emby-input" />
-                                <div class="fieldDescription">Transparency of the preview (0.0 = transparent, 1.0 = opaque)</div>
-                            </div>
-
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewBorderRadius">Border Radius (px)</label>
-                                <input id="PreviewBorderRadius" name="PreviewBorderRadius" type="number" min="0" max="50" is="emby-input" />
-                                <div class="fieldDescription">Rounded corners for the preview (0-50 pixels)</div>
-                            </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnablePreviewAudio" name="EnablePreviewAudio" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Enable Preview Audio</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">Allow sound to play during trailer previews</div>
-                            </div>
-
-                            <div class="inputContainer" id="volumeContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="PreviewVolume">Preview Volume (%)</label>
-                                <input id="PreviewVolume" name="PreviewVolume" type="number" min="0" max="100" step="1" is="emby-input" />
-                                <div class="fieldDescription">Audio volume level for preview playback (0-100 percent)</div>
-                            </div>
-
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">Look</h2>
                             <div class="selectContainer">
-                                <label class="selectLabel" for="RemoteVideoQuality">Remote Video Quality (YouTube)</label>
-                                <select id="RemoteVideoQuality" name="RemoteVideoQuality" is="emby-select" class="emby-select-withcolor emby-select">
-                                    <option value="adaptive">Adaptive (Auto-select based on connection)</option>
-                                    <option value="hd480">480p</option>
-                                    <option value="hd720">720p HD</option>
-                                    <option value="hd1080">1080p Full HD</option>
-                                    <option value="hd2160">2160p 4K</option>
-                                </select>
-                                <div class="fieldDescription">Video quality for YouTube trailer previews (higher quality uses more bandwidth)</div>
-                            </div>
-
-                            <div class="selectContainer">
-                                <label class="selectLabel" for="BackgroundBlurMode">Background Blur Mode</label>
-                                <select id="BackgroundBlurMode" name="BackgroundBlurMode" is="emby-select" class="emby-select-withcolor emby-select">
+                                <label class="selectLabel" for="BackgroundBlurMode">Background blur</label>
+                                <select id="BackgroundBlurMode" is="emby-select" class="emby-select-withcolor emby-select" data-setting>
                                     <option value="Off">Off</option>
-                                    <option value="Full">Full (uniform full-screen blur)</option>
-                                    <option value="Halo">Halo (densest near the preview, fades with distance)</option>
+                                    <option value="Halo">Around the preview</option>
+                                    <option value="Full">Whole page</option>
                                 </select>
-                                <div class="fieldDescription">Blur the background behind the preview while a trailer is playing.</div>
                             </div>
-
-                            <div class="inputContainer" id="haloRadiusContainer" style="display: none;">
-                                <label class="inputLabel inputLabelUnfocused" for="BackgroundBlurFalloffRadius">Halo Falloff Radius (px)</label>
-                                <input id="BackgroundBlurFalloffRadius" name="BackgroundBlurFalloffRadius" type="number" min="50" max="800" is="emby-input" />
-                                <div class="fieldDescription">Distance from the preview where the halo blur fades to nothing (50-800 px).</div>
+                            <div class="inputContainer" data-when="BackgroundBlurMode=Halo">
+                                <label class="inputLabel inputLabelUnfocused" for="BackgroundBlurFalloffRadius">Reach of the blur (pixels)</label>
+                                <input id="BackgroundBlurFalloffRadius" type="number" min="50" max="800" required is="emby-input" data-setting />
                             </div>
-
-                            <div class="checkboxContainer checkboxContainer-withDescription">
-                                <label class="emby-checkbox-label">
-                                    <input id="EnableToastNotifications" name="EnableToastNotifications" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Enable Toast Notifications</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">Show toast messages for trailer loading status and errors</div>
+                            <div class="inputContainer">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewBorderRadius">Corner radius (pixels)</label>
+                                <input id="PreviewBorderRadius" type="number" min="0" max="50" required is="emby-input" data-setting />
+                            </div>
+                            <div class="inputContainer">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewOpacity">Opacity</label>
+                                <input id="PreviewOpacity" type="number" min="0.1" max="1" step="0.05" required is="emby-input" data-setting />
+                                <div class="fieldDescription">1 is solid.</div>
                             </div>
                         </div>
-                    </fieldset>
 
-                    <!-- Debug Settings -->
-                    <fieldset class="hovertrailer-fieldset verticalSection-extrabottompadding">
-                        <legend class="hovertrailer-legend">Debug Settings</legend>
-                        <div class="hovertrailer-fieldset-content">
-                            <div class="hovertrailer-section-description">
-                                Enable debugging features to help troubleshoot issues with the plugin.
-                            </div>
-
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">Sound and quality</h2>
                             <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
-                                    <input id="EnableDebugLogging" name="EnableDebugLogging" type="checkbox" is="emby-checkbox" data-embycheckbox="true" class="emby-checkbox">
-                                    <span class="checkboxLabel">Enable Debug Mode</span>
-                                <span class="checkboxOutline"><span class="material-icons checkboxIcon checkboxIcon-checked check" aria-hidden="true"></span><span class="material-icons checkboxIcon checkboxIcon-unchecked " aria-hidden="true"></span></span></label>
-                                <div class="fieldDescription">Enable detailed logging for troubleshooting purposes</div>
+                                    <input id="EnablePreviewAudio" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Start with sound</span>
+                                </label>
+                                <div class="fieldDescription">Browsers block sound until you have clicked somewhere on the page. The preview then starts muted and shows a button for it.</div>
+                            </div>
+                            <div class="inputContainer">
+                                <label class="inputLabel inputLabelUnfocused" for="PreviewVolume">Volume (%)</label>
+                                <input id="PreviewVolume" type="number" min="0" max="100" required is="emby-input" data-setting />
+                                <div class="fieldDescription">The starting value. Once a user changes the volume on the preview, their browser remembers it.</div>
+                            </div>
+                            <div class="selectContainer">
+                                <label class="selectLabel" for="RemoteVideoQuality">YouTube quality</label>
+                                <select id="RemoteVideoQuality" is="emby-select" class="emby-select-withcolor emby-select" data-setting>
+                                    <option value="adaptive">Automatic</option>
+                                    <option value="hd480">480p</option>
+                                    <option value="hd720">720p</option>
+                                    <option value="hd1080">1080p</option>
+                                    <option value="hd2160">4K</option>
+                                </select>
+                                <div class="fieldDescription">YouTube treats this as a wish and may still pick another quality.</div>
                             </div>
                         </div>
-                    </fieldset>
 
-                    <div class="hovertrailer-save-container">
-                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
-                            <span>Save</span>
-                        </button>
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">Where trailers come from</h2>
+                            <div class="fieldDescription ht-note">
+                                Local trailer files come first, then the trailer links in the metadata. If a YouTube video is not available, the next trailer is tried.
+                                <a is="emby-linkbutton" class="button-link" href="https://github.com/nandyalu/trailarr" target="_blank" rel="noopener">Trailarr</a> can download trailers for your library.
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableSeasonSeriesFallback" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Use the series trailer for seasons without their own</span>
+                                </label>
+                                <div class="fieldDescription">Jellyfin does not look for season trailers, so without this most seasons have none.</div>
+                            </div>
+                            <div class="checkboxContainer">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableThemeVideoFallback" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Play the theme video if there is no trailer</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="verticalSection ht-section">
+                            <h2 class="sectionTitle">Advanced</h2>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="InjectClientScript" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Add the script to the web client</span>
+                                </label>
+                                <div class="fieldDescription">Previews need it. Only turn this off if you load /HoverTrailer/ClientScript yourself. A tag that is already in index.html stays there. Takes effect after a server restart.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="EnableDebugLogging" type="checkbox" is="emby-checkbox" data-setting />
+                                    <span>Debug logging</span>
+                                </label>
+                                <div class="fieldDescription">Writes details to the server log and the browser console.</div>
+                            </div>
+                        </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
+                        <button is="emby-button" type="button" id="HoverTrailerDefaults" class="raised button-cancel block emby-button"><span>Restore default settings</span></button>
+                        <button is="emby-button" type="button" id="HoverTrailerForget" class="raised button-cancel block emby-button"><span>Reset volume, size and position in this browser</span></button>
+                        <div class="fieldDescription">Browsers pick up saved settings the next time the page is loaded.</div>
                     </div>
                 </form>
             </div>
         </div>
+
         <script type="text/javascript">
-            var HoverTrailerConfig = {
-                pluginUniqueId: '82c71cde-a52b-44f1-a18e-d93eb6a35ed0'
-            };
+            (() => {
+                const PLUGIN_ID = '82c71cde-a52b-44f1-a18e-d93eb6a35ed0';
+                const page = document.querySelector('#HoverTrailerConfigPage');
+                const form = page.querySelector('#HoverTrailerConfigForm');
+                const statusBox = page.querySelector('#HoverTrailerStatus');
+                // The id of a field is the name of its setting.
+                const fields = [...form.querySelectorAll('[data-setting]')];
+                let defaults = null;
 
-            // 0 is a valid value for several fields (hover delay, opacity,
-            // border radius, volume), so `value || default` must not be used
-            // for them: it silently turned a saved 0 back into the default.
-            function htOr(value, fallback) {
-                return (value === null || value === undefined || (typeof value === 'number' && isNaN(value))) ? fallback : value;
-            }
-
-            function loadConfiguration() {
-                Dashboard.showLoadingMsg();
-                ApiClient.getPluginConfiguration(HoverTrailerConfig.pluginUniqueId).then(function (config) {
-                    // Hover Preview Settings
-                    document.querySelector('#EnableHoverPreview').checked = config.EnableHoverPreview !== false;
-                    document.querySelector('#InjectClientScript').checked = config.InjectClientScript !== false;
-                    document.querySelector('#HoverDelayMs').value = htOr(config.HoverDelayMs, 1000);
-
-                    // Hover Preview Customization
-                    document.querySelector('#PreviewPositioningMode').value = config.PreviewPositioningMode || 'Center';
-                    document.querySelector('#PreviewFixedPosition').value = config.PreviewFixedPosition || 'Center';
-                    document.querySelector('#PreviewFixedMarginPercent').value = (config.PreviewFixedMarginPercent != null ? config.PreviewFixedMarginPercent : 3);
-                    document.querySelector('#PreviewOffsetX').value = config.PreviewOffsetX || 0;
-                    document.querySelector('#PreviewOffsetY').value = config.PreviewOffsetY || 0;
-                    document.querySelector('#PreviewSizingMode').value = config.PreviewSizingMode || 'Manual';
-                    document.querySelector('#PreviewWidth').value = config.PreviewWidth || 300;
-                    document.querySelector('#PreviewHeight').value = config.PreviewHeight || 200;
-                    document.querySelector('#PreviewSizePercentage').value = config.PreviewSizePercentage || 100;
-                    document.querySelector('#PreviewOpacity').value = htOr(config.PreviewOpacity, 0.9);
-                    document.querySelector('#PreviewBorderRadius').value = htOr(config.PreviewBorderRadius, 8);
-                    document.querySelector('#EnablePreviewAudio').checked = config.EnablePreviewAudio || false;
-                    document.querySelector('#PreviewVolume').value = htOr(config.PreviewVolume, 50);
-                    document.querySelector('#RemoteVideoQuality').value = config.RemoteVideoQuality || 'adaptive';
-                    // Background blur mode: migrate legacy EnableBackgroundBlur=true to Full when the new dropdown is unset.
-                    const blurMode = config.BackgroundBlurMode && config.BackgroundBlurMode !== 'Off'
-                        ? config.BackgroundBlurMode
-                        : (config.EnableBackgroundBlur ? 'Full' : (config.BackgroundBlurMode || 'Off'));
-                    document.querySelector('#BackgroundBlurMode').value = blurMode;
-                    document.querySelector('#BackgroundBlurFalloffRadius').value = config.BackgroundBlurFalloffRadius || 200;
-                    document.querySelector('#EnableToastNotifications').checked = config.EnableToastNotifications !== false;
-                    document.querySelector('#EnablePersistentPreview').checked = config.EnablePersistentPreview || false;
-                    document.querySelector('#LockTrailerWhilePlaying').checked = config.LockTrailerWhilePlaying !== false;
-                    document.querySelector('#EnableFocusTrigger').checked = config.EnableFocusTrigger || false;
-                    document.querySelector('#EnableAnchorPinToViewport').checked = config.EnableAnchorPinToViewport || false;
-                    document.querySelector('#EnableTrailerControls').checked = config.EnableTrailerControls !== false;
-                    document.querySelector('#EnableTrailerLoop').checked = config.EnableTrailerLoop !== false;
-
-                    // Update positioning, sizing, and blur mode visibility
-                    updatePositioningModeVisibility();
-                    updateSizingModeVisibility();
-                    updateBlurModeVisibility();
-                    updateTrailerControlsVisibility();
-
-                    // Trailer Fallback Settings
-                    document.querySelector('#EnableThemeVideoFallback').checked = config.EnableThemeVideoFallback || false;
-                    document.querySelector('#EnableSeasonSeriesFallback').checked = config.EnableSeasonSeriesFallback || false;
-                    document.querySelector('#EnableHoverProgressIndicator').checked = config.EnableHoverProgressIndicator !== false;
-
-                    // Debug Settings
-                    document.querySelector('#EnableDebugLogging').checked = config.EnableDebugLogging || false;
-
-                    Dashboard.hideLoadingMsg();
-                }).catch(function (error) {
-                    console.error('Error loading configuration:', error);
-                    Dashboard.hideLoadingMsg();
-                });
-            }
-
-            function saveConfiguration() {
-                Dashboard.showLoadingMsg();
-                ApiClient.getPluginConfiguration(HoverTrailerConfig.pluginUniqueId).then(function (config) {
-                    // Hover Preview Settings
-                    config.EnableHoverPreview = document.querySelector('#EnableHoverPreview').checked;
-                    config.InjectClientScript = document.querySelector('#InjectClientScript').checked;
-                    config.HoverDelayMs = htOr(parseInt(document.querySelector('#HoverDelayMs').value, 10), 1000);
-
-                    // Hover Preview Customization
-                    config.PreviewPositioningMode = document.querySelector('#PreviewPositioningMode').value || 'Center';
-                    config.PreviewFixedPosition = document.querySelector('#PreviewFixedPosition').value || 'Center';
-                    config.PreviewFixedMarginPercent = parseInt(document.querySelector('#PreviewFixedMarginPercent').value);
-                    if (isNaN(config.PreviewFixedMarginPercent)) config.PreviewFixedMarginPercent = 3;
-                    config.PreviewOffsetX = parseInt(document.querySelector('#PreviewOffsetX').value) || 0;
-                    config.PreviewOffsetY = parseInt(document.querySelector('#PreviewOffsetY').value) || 0;
-                    config.PreviewSizingMode = document.querySelector('#PreviewSizingMode').value || 'Manual';
-                    config.PreviewWidth = parseInt(document.querySelector('#PreviewWidth').value) || 300;
-                    config.PreviewHeight = parseInt(document.querySelector('#PreviewHeight').value) || 200;
-                    config.PreviewSizePercentage = parseInt(document.querySelector('#PreviewSizePercentage').value) || 100;
-                    config.PreviewOpacity = htOr(parseFloat(document.querySelector('#PreviewOpacity').value), 0.9);
-                    config.PreviewBorderRadius = htOr(parseInt(document.querySelector('#PreviewBorderRadius').value, 10), 8);
-                    config.EnablePreviewAudio = document.querySelector('#EnablePreviewAudio').checked;
-                    config.PreviewVolume = htOr(parseInt(document.querySelector('#PreviewVolume').value, 10), 50);
-                    config.RemoteVideoQuality = document.querySelector('#RemoteVideoQuality').value || 'adaptive';
-                    config.BackgroundBlurMode = document.querySelector('#BackgroundBlurMode').value || 'Off';
-                    config.BackgroundBlurFalloffRadius = parseInt(document.querySelector('#BackgroundBlurFalloffRadius').value) || 200;
-                    // Sync the legacy bool so older code paths don't see stale "true" once user picks a real mode.
-                    config.EnableBackgroundBlur = config.BackgroundBlurMode !== 'Off';
-                    config.EnableToastNotifications = document.querySelector('#EnableToastNotifications').checked;
-                    config.EnablePersistentPreview = document.querySelector('#EnablePersistentPreview').checked;
-                    config.LockTrailerWhilePlaying = document.querySelector('#LockTrailerWhilePlaying').checked;
-                    config.EnableFocusTrigger = document.querySelector('#EnableFocusTrigger').checked;
-                    config.EnableAnchorPinToViewport = document.querySelector('#EnableAnchorPinToViewport').checked;
-                    config.EnableTrailerControls = document.querySelector('#EnableTrailerControls').checked;
-                    config.EnableTrailerLoop = document.querySelector('#EnableTrailerLoop').checked;
-
-                    // Trailer Fallback Settings
-                    config.EnableThemeVideoFallback = document.querySelector('#EnableThemeVideoFallback').checked;
-                    config.EnableSeasonSeriesFallback = document.querySelector('#EnableSeasonSeriesFallback').checked;
-                    config.EnableHoverProgressIndicator = document.querySelector('#EnableHoverProgressIndicator').checked;
-
-                    // Debug Settings
-                    config.EnableDebugLogging = document.querySelector('#EnableDebugLogging').checked;
-
-                    ApiClient.updatePluginConfiguration(HoverTrailerConfig.pluginUniqueId, config).then(function (result) {
-                        Dashboard.processPluginConfigurationUpdateResult(result);
-                    }).catch(function (error) {
-                        console.error('Error saving configuration:', error);
-                        Dashboard.hideLoadingMsg();
-                        Dashboard.alert('Error saving configuration: ' + error.message);
+                function show(config) {
+                    fields.forEach(field => {
+                        const value = config[field.id];
+                        if (value === undefined) return;
+                        if (field.type === 'checkbox') field.checked = value;
+                        else field.value = value;
                     });
-                }).catch(function (error) {
-                    console.error('Error loading configuration for save:', error);
-                    Dashboard.hideLoadingMsg();
-                    Dashboard.alert('Error loading configuration: ' + error.message);
-                });
-            }
-
-            function updateSizingModeVisibility() {
-                const sizingMode = document.querySelector('#PreviewSizingMode').value;
-                const manualContainer = document.querySelector('#manualSizeContainer');
-                const manualContainer2 = document.querySelector('#manualSizeContainer2');
-                const fitContentContainer = document.querySelector('#fitContentSizeContainer');
-
-                if (sizingMode === 'Manual') {
-                    manualContainer.style.display = 'block';
-                    manualContainer2.style.display = 'block';
-                    fitContentContainer.style.display = 'none';
-                } else if (sizingMode === 'FitContent') {
-                    manualContainer.style.display = 'none';
-                    manualContainer2.style.display = 'none';
-                    fitContentContainer.style.display = 'block';
+                    updateVisibility();
                 }
-            }
 
-            function updatePositioningModeVisibility() {
-                const positioningMode = document.querySelector('#PreviewPositioningMode').value;
-                const customPositionContainer = document.querySelector('#customPositionContainer');
-                // Offsets from the card center apply in Custom and AnchorToCard.
-                const showOffsets = positioningMode === 'Custom' || positioningMode === 'AnchorToCard';
-                customPositionContainer.style.display = showOffsets ? 'block' : 'none';
-                // Pin to Viewport is meaningful only for AnchorToCard.
-                document.querySelector('#anchorPinContainer').style.display = positioningMode === 'AnchorToCard' ? 'block' : 'none';
-                // Fixed position + corner margin apply only in Fix Position mode ('Center').
-                const isFixed = positioningMode === 'Center';
-                document.querySelector('#fixPositionContainer').style.display = isFixed ? 'block' : 'none';
-                document.querySelector('#fixMarginContainer').style.display = isFixed ? 'block' : 'none';
-            }
+                function read(field) {
+                    if (field.type === 'checkbox') return field.checked;
+                    return field.type === 'number' ? Number(field.value) : field.value;
+                }
 
-            function updateBlurModeVisibility() {
-                const mode = document.querySelector('#BackgroundBlurMode').value;
-                document.querySelector('#haloRadiusContainer').style.display = mode === 'Halo' ? 'block' : 'none';
-            }
+                // data-when="A&B=x,y": shown if checkbox A is ticked and select B is x or y.
+                function updateVisibility() {
+                    form.querySelectorAll('[data-when]').forEach(container => {
+                        container.hidden = !container.dataset.when.split('&').every(condition => {
+                            const [id, values] = condition.split('=');
+                            const field = form.querySelector('#' + id);
+                            return values ? values.split(',').includes(field.value) : field.checked;
+                        });
+                    });
+                }
 
-            // Trailer controls and the playing-trailer lock only make sense when
-            // the preview persists past the cursor — without persistence the
-            // preview is torn down on mouseleave before either applies.
-            function updateTrailerControlsVisibility() {
-                const persistent = document.querySelector('#EnablePersistentPreview').checked;
-                document.querySelector('#trailerControlsContainer').style.display = persistent ? 'block' : 'none';
-                document.querySelector('#lockTrailerContainer').style.display = persistent ? 'block' : 'none';
-            }
+                function showStatus(status) {
+                    // No template literals in this file: Jellyfin takes dollar-brace for a translation key.
+                    const text = {
+                        FileTransformation: 'The File Transformation plugin adds the script to the web client.',
+                        IndexFile: 'The script is in Jellyfin\'s index.html.',
+                        Disabled: 'The plugin does not add its script to the web client (see Advanced).',
+                        Failed: 'Previews are not shown because Jellyfin\'s index.html could not be changed (' + status.Error + '). The File Transformation plugin solves this without file permissions.',
+                    }[status.Injection];
+                    const { EnableHoverPreview, EnableForMovies, EnableForSeries, EnableForSeasons } = status.Settings;
+                    const off = !EnableHoverPreview || !(EnableForMovies || EnableForSeries || EnableForSeasons);
+                    statusBox.textContent = 'Version ' + status.Version + '. ' + text + (off ? ' Previews are turned off in the settings below.' : '');
+                    statusBox.classList.toggle('ht-problem', off || status.Injection === 'Failed');
+                    statusBox.hidden = false;
+                }
 
-            document.querySelector("#HoverTrailerConfigPage").addEventListener("pageshow", () => {
-                loadConfiguration();
-            });
+                async function load() {
+                    Dashboard.showLoadingMsg();
+                    try {
+                        const status = await ApiClient.getJSON(ApiClient.getUrl('HoverTrailer/Status'));
+                        defaults = status.Defaults;
+                        show(status.Settings);
+                        showStatus(status);
+                    } catch (error) {
+                        console.error('[HoverTrailer] Loading the settings failed:', error);
+                        Dashboard.alert('The settings could not be loaded.');
+                    }
+                    Dashboard.hideLoadingMsg();
+                }
 
-            document.querySelector("#HoverTrailerConfigForm").addEventListener("submit", (e) => {
-                e.preventDefault();
-                saveConfiguration();
-                return false;
-            });
+                async function save() {
+                    Dashboard.showLoadingMsg();
+                    try {
+                        const config = await ApiClient.getPluginConfiguration(PLUGIN_ID);
+                        fields.forEach(field => { config[field.id] = read(field); });
+                        Dashboard.processPluginConfigurationUpdateResult(await ApiClient.updatePluginConfiguration(PLUGIN_ID, config));
+                        showStatus(await ApiClient.getJSON(ApiClient.getUrl('HoverTrailer/Status')));
+                    } catch (error) {
+                        console.error('[HoverTrailer] Saving the settings failed:', error);
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('The settings could not be saved.');
+                    }
+                }
 
-            // The browser refuses to submit a form with an invalid field, and shows
-            // nothing if that field is hidden by the current mode. Clamp those
-            // before validation runs (Enter also triggers this click).
-            document.querySelector('#HoverTrailerConfigForm [type="submit"]').addEventListener('click', () => {
-                document.querySelectorAll('#HoverTrailerConfigForm input[type="number"]').forEach(el => {
-                    if (el.offsetParent !== null || el.checkValidity()) return;
-                    el.value = Math.min(Number(el.max), Math.max(Number(el.min), Math.round(Number(el.value))));
+                page.addEventListener('pageshow', load);
+                form.addEventListener('change', updateVisibility);
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+                    save();
                 });
-            });
 
-            // Add event listener for sizing mode dropdown
-            document.querySelector('#PreviewSizingMode').addEventListener('change', updateSizingModeVisibility);
+                // The browser refuses to submit an invalid field and says nothing if it is
+                // hidden, so hidden ones are corrected first. Enter also triggers this click.
+                form.querySelector('[type="submit"]').addEventListener('click', () => {
+                    fields.forEach(field => {
+                        if (field.type !== 'number' || field.offsetParent !== null || field.checkValidity()) return;
+                        if (!field.value && defaults) field.value = defaults[field.id];
+                        else field.value = Math.min(Number(field.max), Math.max(Number(field.min), Math.round(Number(field.value))));
+                    });
+                });
 
-            // Add event listener for positioning mode dropdown
-            document.querySelector('#PreviewPositioningMode').addEventListener('change', updatePositioningModeVisibility);
+                page.querySelector('#HoverTrailerDefaults').addEventListener('click', () => {
+                    if (!defaults) return;
+                    show(defaults);
+                    Dashboard.alert('The default settings are filled in. Save to use them.');
+                });
 
-            // Add event listener for blur mode dropdown
-            document.querySelector('#BackgroundBlurMode').addEventListener('change', updateBlurModeVisibility);
-
-            // Toggle trailer-controls field whenever persistent preview changes
-            document.querySelector('#EnablePersistentPreview').addEventListener('change', updateTrailerControlsVisibility);
+                page.querySelector('#HoverTrailerForget').addEventListener('click', () => {
+                    localStorage.removeItem('hovertrailer.prefs.v1');
+                    Dashboard.alert('Done. This browser uses the plugin settings again.');
+                });
+            })();
         </script>
     </div>
 </body>

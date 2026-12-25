@@ -11,7 +11,7 @@ body:
     attributes:
       label: HoverTrailer version
       description: Dashboard → Plugins → HoverTrailer.
-      placeholder: "0.4.2.0"
+      placeholder: "0.6.0.0"
     validations:
       required: true
   - type: input
@@ -67,14 +67,14 @@ body:
     attributes:
       label: HoverTrailer settings
       description: >
-        The values that differ from the defaults. Hover delay, Persistent
-        preview, "Don't replace a playing trailer", positioning mode and
-        background blur matter most. A screenshot of the settings page works too.
+        The values that differ from the defaults. The delay, "Keep the
+        preview open", "Do not let other cards replace a playing trailer",
+        the position and the background blur matter most. A screenshot of the settings page works too.
       placeholder: |
-        Hover delay: 3000 ms
-        Persistent preview: off
-        Positioning: Anchor to Card
-        Background blur: Full
+        Delay: 3000 ms
+        Keep the preview open: off
+        Position: Over the card, scrolls with it
+        Background blur: Whole page
     validations:
       required: true
   - type: textarea
@@ -97,7 +97,7 @@ body:
     attributes:
       label: Browser console log
       description: >
-        Turn on **Enable Debug Mode** in the HoverTrailer settings, reload
+        Turn on **Debug logging** in the HoverTrailer settings, reload
         the page, reproduce the problem, then open the browser console (F12)
         and paste the lines that start with `[HoverTrailer]`, plus any errors.
       render: text

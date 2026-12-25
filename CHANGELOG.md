@@ -4,6 +4,27 @@ User-facing changes per release. The release workflow copies the section of the
 tagged version into the GitHub release and into the plugin catalog entry, so a
 new version needs its `## vX.Y.Z.W` section here before the tag is pushed.
 
+## v0.6.0.0
+
+- New: several trailers per item. If a YouTube video is not available, the next trailer plays instead. A button switches between them (#22).
+- New: start previews with a small trailer button on the card instead of the whole card (#23).
+- New: subtitles for local trailers. Language and mode follow the user's Jellyfin profile, and a button turns them on and off (#29).
+- New: the preview shows the title with a link to the details page, and a button to close it. Seasons include the name of their series (#30).
+- New: click the picture to pause, double-click for fullscreen. While you point at the preview, Space, M, F, N, C and the arrow keys work too.
+- New: if the browser blocks sound, the preview shows a "Click for sound" button.
+- New: settings to turn previews on per type (movies, series, seasons) and to skip the first seconds of a trailer.
+- New: the trailer pauses while the browser tab is in the background.
+- New: button labels and messages in German, French and Spanish. They follow the language of Jellyfin.
+- Changed: the settings page is sorted into sections, shows whether the plugin is running, and can restore the default settings.
+- Changed: saved settings apply after a normal page reload. Clearing the browser cache is no longer needed.
+- Changed: trailers start faster, because they are looked up while the hover delay is still running.
+- Changed: a manual size can be up to 1920x1080, and a preview never gets larger than the window.
+- Fixed: trailer details can only be read by logged-in users with access to the item, and no longer include the file path on the server.
+- Fixed: leaving fullscreen no longer closes the preview.
+- Fixed: an opacity like 0.85 is no longer rounded.
+- Fixed: a setting outside its range no longer turns all previews off. The nearest allowed value is used.
+- Fixed: the settings page now says so if the script could not be added to the web client, and why.
+
 ## v0.5.0.0
 
 - New: trailer previews on season cards. A season plays its own trailer if there is a local file for it (#28).

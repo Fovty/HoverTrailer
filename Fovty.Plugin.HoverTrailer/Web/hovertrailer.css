@@ -1,0 +1,330 @@
+/* HoverTrailer. Loaded by hovertrailer.js; colours follow the Jellyfin theme. */
+
+/* ── Preview ─────────────────────────────────────────────────────────── */
+.ht-preview {
+    position: fixed;
+    z-index: 10000;
+    overflow: hidden;
+    container-type: inline-size;
+    background: #000;
+    border-radius: var(--ht-radius);
+    /* overflow + border-radius alone does not clip a scaled iframe in Chromium. */
+    clip-path: inset(0 round var(--ht-radius));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    /* Only the parts below take the pointer, and only while the preview is
+       visible. Otherwise clicks belong to the card underneath. */
+    pointer-events: none;
+    color: #fff;
+    font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+    --ht-accent: var(--jf-palette-primary-main, #00a4dc);
+}
+
+.ht-preview.ht-shown { opacity: var(--ht-opacity); }
+
+.ht-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+}
+
+/* Rendered at the size of the wanted quality, scaled by the script. */
+.ht-youtube {
+    inset: 0 auto auto 0;
+    max-width: none;
+    transform-origin: 0 0;
+}
+
+/* Takes hover and clicks instead of the video, so YouTube never shows its own overlay. */
+.ht-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Not the bars themselves: their gradients would cover most of a small preview. */
+.ht-preview.ht-interactive.ht-shown :is(.ht-surface, .ht-sound-hint, .ht-bar > button, .ht-bar > a, .ht-bar > input) { pointer-events: auto; }
+
+/* ── Title and control bar ───────────────────────────────────────────── */
+.ht-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.ht-preview.ht-bars .ht-bar { opacity: 1; }
+
+.ht-top {
+    top: 0;
+    padding: 6px 6px 24px;
+    background: linear-gradient(rgba(0, 0, 0, 0.7), transparent);
+}
+
+.ht-controls {
+    bottom: 0;
+    padding: 30px 8px 6px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+}
+
+.ht-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 4px;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ht-title:hover { text-decoration: underline; }
+.ht-spacer { flex: 1 1 0; }
+
+.ht-count,
+.ht-time {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.ht-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.ht-button:hover { background: rgba(255, 255, 255, 0.2); }
+.ht-button:active { background: rgba(255, 255, 255, 0.3); }
+.ht-button[hidden] { display: none; }
+.ht-cc[aria-pressed="false"] { opacity: 0.55; }
+.ht-button:disabled { opacity: 0.4; cursor: default; }
+.ht-button:focus-visible { outline: 2px solid var(--ht-accent); }
+
+.ht-button svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.ht-move { cursor: grab; touch-action: none; }
+.ht-move:active { cursor: grabbing; }
+.ht-resize { cursor: nesw-resize; touch-action: none; }
+.ht-move svg, .ht-resize svg { width: 16px; height: 16px; }
+
+/* Sliders: a comfortable 16px hit area around a thin 4px track. */
+.ht-slider {
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    outline: none;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.ht-seek { flex: 1 1 40px; min-width: 40px; }
+.ht-volume { flex: none; width: 60px; }
+
+.ht-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
+.ht-slider::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
+
+.ht-slider::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: #fff;
+    -webkit-appearance: none;
+}
+
+.ht-slider::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+.ht-seek::-webkit-slider-thumb { background: var(--ht-accent); }
+.ht-seek::-moz-range-thumb { background: var(--ht-accent); }
+.ht-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid #fff; }
+
+/* Keeps its space, so the buttons stay where they are. */
+.ht-no-seek :is(.ht-seek, .ht-time) { visibility: hidden; }
+
+/* The volume slider and the times are the first to go in a small preview. */
+@container (max-width: 340px) {
+    .ht-volume { display: none; }
+}
+
+@container (max-width: 260px) {
+    .ht-time, .ht-title, .ht-count { display: none; }
+}
+
+.ht-sound-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.65);
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateX(-50%);
+    transition: bottom 0.2s ease;
+}
+
+.ht-sound-hint svg { width: 18px; height: 18px; }
+.ht-sound-blocked .ht-sound-hint { display: flex; }
+.ht-bars .ht-sound-hint { bottom: 46px; }
+
+/* ── Subtitles ───────────────────────────────────────────────────────── */
+.ht-subtitles {
+    position: absolute;
+    right: 5%;
+    bottom: 4%;
+    left: 5%;
+    z-index: 1;
+    font-size: clamp(12px, 3.4cqw, 48px);
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 3px #000;
+    white-space: pre-line;
+    pointer-events: none;
+    transition: bottom 0.2s ease;
+}
+
+/* Out of the way of the control bar and the sound button. */
+.ht-bars .ht-subtitles { bottom: 44px; }
+.ht-sound-blocked .ht-subtitles { bottom: 52px; }
+.ht-sound-blocked.ht-bars .ht-subtitles { bottom: 84px; }
+
+/* ── Fullscreen ──────────────────────────────────────────────────────── */
+.ht-preview:fullscreen { clip-path: none; border-radius: 0; opacity: 1; }
+.ht-preview:fullscreen .ht-media { object-fit: contain; }
+
+.ht-preview:fullscreen .ht-youtube {
+    width: 100% !important;
+    height: 100% !important;
+    clip-path: none !important;
+    transform: none !important;
+}
+
+.ht-preview:fullscreen :is(.ht-move, .ht-resize) { display: none; }
+.ht-preview:fullscreen:not(.ht-bars) .ht-surface { cursor: none; }
+
+/* ── Background blur ─────────────────────────────────────────────────── */
+.ht-blur {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.ht-blur.ht-shown { opacity: 1; }
+
+/* ── On the card ─────────────────────────────────────────────────────── */
+.ht-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    height: 3px;
+    background: var(--jf-palette-primary-main, #00a4dc);
+    transform-origin: 0 0;
+    animation: ht-progress linear both;
+    pointer-events: none;
+}
+
+@keyframes ht-progress {
+    from { transform: scaleX(0); }
+}
+
+.ht-trigger {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+}
+
+.ht-trigger:hover { background: var(--jf-palette-primary-main, #00a4dc); }
+
+/* ── Toast ───────────────────────────────────────────────────────────── */
+.ht-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-left: 3px solid var(--jf-palette-primary-main, #00a4dc);
+    border-radius: 4px;
+    background: rgba(32, 32, 32, 0.95);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.ht-toast.ht-shown { opacity: 1; transform: none; }
+.ht-toast-error { border-left-color: #e08a2e; }
+
+.ht-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: ht-spin 0.8s linear infinite;
+}
+
+@keyframes ht-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ht-preview, .ht-bar, .ht-blur, .ht-toast, .ht-sound-hint, .ht-subtitles { transition: none; }
+    .ht-toast { transform: none; }
+}

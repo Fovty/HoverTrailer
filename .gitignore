@@ -22,3 +22,6 @@ base-plan.md
 # OS files
 .DS_Store
 Thumbs.db
+
+# Client tests
+node_modules/
